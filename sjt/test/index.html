@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAL HR Director SJT: Candidate Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one fixed-width reading column under a slim status bar; the item is the page. */
+:root {
+  color-scheme: light;
+  --magenta: #91195a;
+  --magenta-deep: #74134a;
+  --magenta-tint: #f8eff4;
+  --ink: #393c3c;
+  --ink-soft: #6a6d6d;
+  --grey: #999999;
+  --line: #dedcdd;
+  --paper: #ffffff;
+  --gold: #f1bd19;
+  --font-display: "Myriad Pro", "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --col: 820px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+}
+[hidden] { display: none !important; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
+
+/* Status bar */
+.bar {
+  flex: none;
+  border-top: 4px solid var(--magenta);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.bar-in {
+  max-width: calc(var(--col) + 48px);
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bar-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.01em; }
+.bar-right { display: flex; align-items: center; gap: 16px; }
+.progress-label { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  border: 1px solid var(--grey);
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.timer small { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.timer b { font-size: 19px; font-weight: 700; }
+.timer.warn { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+.timer.warn small { color: #fff; }
+.track { height: 3px; background: var(--line); }
+.track i { display: block; height: 100%; width: 0; background: var(--magenta); }
+.warning {
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 6px solid var(--gold);
+  background: var(--paper);
+  font-weight: 600;
+}
+.warning p { max-width: calc(var(--col) + 48px); margin: 0 auto; padding: 8px 24px; }
+
+/* Main column */
+main { flex: 1 1 auto; overflow-y: auto; }
+.col { max-width: calc(var(--col) + 48px); margin: 0 auto; padding: 32px 24px 48px; }
+.lede { font-size: 30px; line-height: 1.2; margin-bottom: 20px; }
+.sub { font-size: 20px; margin: 28px 0 10px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+
+/* Start */
+.instruction {
+  border-inline-start: 4px solid var(--magenta);
+  padding: 4px 0 4px 18px;
+  margin: 0 0 8px;
+  font-size: 19px;
+  max-width: 68ch;
+}
+.facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 68ch; }
+.facts li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 360px; margin-top: 14px; }
+.field label { font-weight: 600; }
+.field input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--grey);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+.hint { font-size: 15px; color: var(--ink-soft); margin: 0; }
+.error { color: var(--magenta-deep); font-weight: 600; margin: 6px 0 0; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
+
+.btn {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+.btn:hover { background: #f4f3f3; }
+.btn.primary { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+.btn.primary:hover { background: var(--magenta-deep); }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn.flag[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.linkbtn { border: 0; background: none; padding: 4px 0; text-decoration: underline; cursor: pointer; color: var(--ink-soft); font-size: 15px; }
+
+/* Item */
+.item-no { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin: 0 0 10px; display: flex; gap: 12px; align-items: center; }
+.flagmark { display: inline-block; border-bottom: 3px solid var(--gold); color: var(--ink); font-weight: 600; letter-spacing: 0.06em; }
+.scenario { font-size: 20px; line-height: 1.5; margin: 0 0 24px; max-width: none; outline: none; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; font-size: 15px; color: var(--ink-soft); }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border: 1px solid var(--grey);
+  border-radius: 6px;
+  padding: 14px 16px;
+  cursor: pointer;
+  background: var(--paper);
+}
+.opt:hover { border-color: var(--ink); }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt .letter {
+  flex: none;
+  width: 32px; height: 32px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+.opt .text { padding-top: 3px; }
+.opt.selected { border-color: var(--magenta); box-shadow: inset 0 0 0 1px var(--magenta); background: var(--magenta-tint); }
+.opt.selected .letter { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+.opt:focus-within { outline: 3px solid var(--magenta); outline-offset: 2px; }
+.under { display: flex; justify-content: space-between; margin-top: 10px; min-height: 28px; }
+
+/* Bottom navigation */
+.nav { flex: none; border-top: 1px solid var(--line); background: var(--paper); }
+.nav-in { max-width: calc(var(--col) + 48px); margin: 0 auto; padding: 12px 24px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.nav-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Review */
+.counts { display: flex; gap: 32px; flex-wrap: wrap; margin: 0 0 20px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.counts div { display: flex; flex-direction: column; }
+.counts dt { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.counts dd { margin: 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cell {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  border: 1px dashed var(--grey);
+  border-radius: 4px;
+  background: var(--paper);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.cell.answered { border: 1px solid var(--magenta); background: var(--magenta-tint); color: var(--magenta-deep); }
+.cell.flagged::after { content: ""; position: absolute; inset-inline: 6px; bottom: 4px; height: 4px; background: var(--gold); border-radius: 2px; }
+.cell:hover { border-color: var(--ink); }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink-soft); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .cell { width: 26px; height: 22px; cursor: default; pointer-events: none; }
+.legend .cell.flagged::after { inset-inline: 4px; bottom: 3px; height: 3px; }
+
+/* Dialog */
+dialog { border: 1px solid var(--ink); border-radius: 6px; padding: 0; max-width: 480px; width: calc(100% - 32px); color: var(--ink); background: var(--paper); }
+dialog::backdrop { background: rgba(57, 60, 60, 0.55); }
+.dlg { padding: 24px; }
+.dlg h2 { font-size: 22px; margin-bottom: 12px; }
+.dlg .big { font-size: 19px; font-weight: 600; }
+
+/* End */
+.record { margin: 0 0 20px; border-top: 1px solid var(--line); max-width: 68ch; }
+.record div { display: flex; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.record dt { flex: 0 0 150px; color: var(--ink-soft); }
+.record dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.status { min-height: 26px; margin-top: 14px; font-weight: 600; }
+textarea.raw { width: 100%; height: 180px; margin-top: 12px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--paper); border: 1px solid var(--grey); border-radius: 4px; padding: 10px; }
+.proctor { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .lede { font-size: 25px; }
+  .scenario { font-size: 18px; }
+  .col { padding: 22px 16px 36px; }
+  .bar-in, .nav-in, .warning p { padding-inline: 16px; }
+  .record div { flex-direction: column; gap: 2px; }
+  .record dt { flex: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track i { transition: width 160ms ease; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <span class="bar-title">SAL HR Director Situational Judgement Test</span>
+    <div class="bar-right" id="barRight" hidden>
+      <span class="progress-label" id="progressLabel"></span>
+      <span class="timer" id="timer" role="timer" aria-label="Time remaining"><small>Time remaining</small><b id="timerValue">1:15:00</b></span>
+    </div>
+  </div>
+  <div class="track" id="track" hidden><i id="trackFill"></i></div>
+  <div class="warning" id="warning" role="alert" hidden><p>Less than 15 minutes remaining. The test is submitted automatically when the timer reaches zero.</p></div>
+</header>
+
+<main id="main">
+
+  <!-- Start -->
+  <section class="col" id="viewStart" hidden>
+    <h1 class="lede">Situational Judgement Test</h1>
+    <h2 class="sub">Instruction</h2>
+    <p class="instruction" id="instruction"></p>
+    <h2 class="sub">Conditions</h2>
+    <ul class="facts">
+      <li>The test has <span id="factCount"></span> items. Each item is shown on its own screen with four responses, A to D.</li>
+      <li>Items are presented in a random order. You may move backward and forward between items.</li>
+      <li>You may flag any item for review and return to it before you submit.</li>
+      <li>The time limit is 75 minutes (1 hour 15 minutes). The timer starts when you select Begin test and does not pause.</li>
+      <li>A warning is shown when 15 minutes remain. The test is submitted automatically when the time ends.</li>
+      <li>Your responses are saved on this device as you work.</li>
+      <li>When you submit, your responses are sent to HNI. You need an internet connection at that point.</li>
+    </ul>
+    <h2 class="sub">Candidate details</h2>
+    <form id="startForm" novalidate>
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" type="text" autocomplete="off" spellcheck="false" maxlength="80" aria-describedby="nameError">
+        <p class="error" id="nameError" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="workEmail">Work email</label>
+        <input id="workEmail" name="workEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="emailError">
+        <p class="error" id="emailError" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="candidateId">Candidate ID (if issued)</label>
+        <input id="candidateId" name="candidateId" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" aria-describedby="idHint idError">
+        <p class="hint" id="idHint">Enter the ID issued to you by the proctor. Leave blank if you were not given one.</p>
+        <p class="error" id="idError" role="alert" hidden></p>
+      </div>
+      <p class="hint" style="margin-top:14px">Your details are used only to assign your responses to you.</p>
+      <div class="actions">
+        <button class="btn primary" type="submit" id="beginBtn">Begin test</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Item -->
+  <section class="col" id="viewTest" hidden>
+    <p class="item-no"><span id="itemNo"></span><span class="flagmark" id="flagMark" hidden>Flagged for review</span></p>
+    <h1 class="scenario" id="scenario" tabindex="-1"></h1>
+    <fieldset>
+      <legend>Select one response.</legend>
+      <div class="options" id="options"></div>
+    </fieldset>
+    <div class="under">
+      <button class="linkbtn" type="button" id="clearBtn" hidden>Clear response</button>
+    </div>
+  </section>
+
+  <!-- Review -->
+  <section class="col" id="viewReview" hidden>
+    <h1 class="lede" id="reviewTitle" tabindex="-1">Review</h1>
+    <dl class="counts">
+      <div><dt>Answered</dt><dd id="cntAnswered">0</dd></div>
+      <div><dt>Unanswered</dt><dd id="cntUnanswered">0</dd></div>
+      <div><dt>Flagged</dt><dd id="cntFlagged">0</dd></div>
+    </dl>
+    <p>Select an item number to return to that item. Numbers follow the order in which the items were presented to you.</p>
+    <ol class="grid" id="grid"></ol>
+    <ul class="legend" aria-hidden="true">
+      <li><span class="cell answered"></span>Answered</li>
+      <li><span class="cell"></span>Unanswered</li>
+      <li><span class="cell flagged"></span>Flagged</li>
+    </ul>
+  </section>
+
+  <!-- End -->
+  <section class="col" id="viewDone" hidden>
+    <h1 class="lede" id="doneTitle" tabindex="-1">Test submitted</h1>
+    <p id="doneNote">Your responses have been recorded. No further changes can be made.</p>
+    <dl class="record">
+      <div><dt>Candidate</dt><dd id="doneId"></dd></div>
+      <div><dt>Submitted</dt><dd id="doneAt"></dd></div>
+      <div><dt>Delivery</dt><dd id="doneDelivery"></dd></div>
+    </dl>
+    <p id="delivery" role="status" style="font-weight:600"></p>
+    <div class="actions">
+      <button class="btn primary" type="button" id="resendBtn" hidden>Send again</button>
+      <button class="btn" type="button" id="downloadBtn">Download a copy</button>
+      <button class="btn" type="button" id="copyBtn">Copy response data</button>
+    </div>
+    <p class="status" id="saveStatus" role="status"></p>
+    <textarea class="raw" id="rawData" readonly hidden aria-label="Response data"></textarea>
+    <div class="proctor">
+      <p class="hint">For proctor use only.</p>
+      <button class="linkbtn" type="button" id="resetBtn">Clear this session and prepare for the next candidate</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" id="navTest" aria-label="Item navigation" hidden>
+  <div class="nav-in">
+    <div class="nav-group">
+      <button class="btn" type="button" id="prevBtn">Previous</button>
+      <button class="btn flag" type="button" id="flagBtn" aria-pressed="false">Flag for review</button>
+    </div>
+    <div class="nav-group">
+      <button class="btn" type="button" id="toReviewBtn">Review all items</button>
+      <button class="btn primary" type="button" id="nextBtn">Next</button>
+    </div>
+  </div>
+</nav>
+
+<nav class="nav" id="navReview" aria-label="Review actions" hidden>
+  <div class="nav-in">
+    <button class="btn" type="button" id="backBtn">Return to items</button>
+    <button class="btn primary" type="button" id="submitBtn">Submit test</button>
+  </div>
+</nav>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <div class="dlg">
+    <h2 id="confirmTitle">Submit the test?</h2>
+    <p class="big" id="confirmCount"></p>
+    <p>After submission you cannot return to the items or change any response.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="confirmCancel">Return to review</button>
+      <button class="btn primary" type="button" id="confirmSubmit">Submit test</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="resetDlg" aria-labelledby="resetTitle">
+  <div class="dlg">
+    <h2 id="resetTitle">Clear this session?</h2>
+    <p>This removes the submitted responses from this device. Confirm that the responses were received by HNI, or that a copy has been saved, before continuing.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="resetCancel">Cancel</button>
+      <button class="btn primary" type="button" id="resetConfirm">Clear session</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="item-data">[{"id":"Q119","s":"SAL is expanding its logistics offering and seeks improved customer retention and profitable growth. HR proposes a leadership academy and talent analytics project. What should you do first?","o":["Build a cause-and-effect map linking capability, leadership and workforce outcomes to operational and customer results, identify assumptions and validate with business owners.","Map each proposed HR project to the published strategic objectives and identify sponsors.","Prepare a list of HR deliverables that contribute to growth and customer retention.","Allocate the initiatives to business units according to budget and measure delivery against milestones."]},{"id":"Q167","s":"SAL wants safety, reliability and customer focus reflected consistently across cargo handling and logistics. Values are displayed prominently, yet supervisors interpret them differently under pressure. What should HR lead?","o":["Translate the values into role-specific observable behaviours and decision examples, align leadership expectations, recognition and coaching, and check application.","Refresh the internal values campaign and have leaders communicate the importance of consistency.","Conduct workshops where supervisors discuss the values and produce examples for their teams.","Create a standardized behavioural charter and distribute it to all sites."]},{"id":"Q170","s":"A high-performing station manager is nominated for promotion, but a recent investigation into supervisory conduct is inconclusive. Succession decisions are due this week. What should you recommend?","o":["Reject the nomination on reputational grounds without an individual review.","Defer the promotion until the matter is resolved, while identifying interim coverage.","Approve the promotion with enhanced monitoring because there is no formal finding.","Separate verified performance from unresolved concerns, seek proportionate review and recommend a time-bound conditional decision under policy."]},{"id":"Q196","s":"A subcontracted team raises concerns about rest arrangements at a busy cargo site. Operations says the workers are not SAL employees and proposes leaving the matter to the contractor. What should HR do?","o":["Ask the contractor for a documented review and retain oversight of corrective actions.","Coordinate Legal, Procurement, Safety and the contractor to establish facts, applicable obligations and immediate safeguards, then track remediation.","Refer the complaint to Procurement for contract follow-up and wait for its findings.","Treat it as outside HR's remit unless a regulator or employee files a formal complaint."]},{"id":"Q199","s":"A junior planner notices a recurring scheduling error but is reluctant to raise it because the last employee who challenged a manager was publicly criticized. What intervention should you lead?","o":["Create safe reporting and response mechanisms, coach leaders in respectful inquiry, address retaliation concerns and monitor speak-up behaviour.","Run a psychological safety workshop for managers and ask them to sign a commitment.","Remind employees that reporting problems is part of their responsibility and monitor compliance.","Provide an anonymous channel and encourage employees to report concerns confidentially."]},{"id":"Q215","s":"A central rostering initiative affects airport operations, safety, Finance, IT, contractors and frontline supervisors. Executives support it, but several groups have different priorities. What is your first step?","o":["Create a stakeholder list and send all groups monthly project communications.","Focus engagement on executive sponsors because they can direct implementation.","Map groups by impact, influence and concerns, identify decision rights and informal influencers, then tailor involvement by phase.","Identify formal decision-makers and hold a workshop to confirm priorities."]},{"id":"Q222","s":"A surge in cargo volumes leaves several hubs short staffed. A senior executive asks HR to approve an exception to the usual eligibility checks for temporary supervisors. What do you do?","o":["Expedite the standard approval route and ask Operations to reduce noncritical activity if delays remain.","Maintain essential eligibility controls, activate qualified backup resources and escalate any remaining capacity risk with options.","Authorize only the experienced nominees subject to retrospective documentation.","Approve the exception for the busiest hub and restore the controls when volumes normalize."]},{"id":"Q227","s":"In a board preparation meeting, the CFO interrupts your explanation of rising overtime and questions HR's credibility. The CEO asks you to respond immediately. What is most effective?","o":["Provide the key evidence and suggest a separate review with Finance to resolve the unresolved variance.","Calmly acknowledge the concern, summarize the verified drivers, quantify uncertainty and state the decision required.","Ask the CHRO to answer because the CFO has challenged HR directly.","Defend the HR team's previous analysis in detail and explain why Finance's interpretation is incomplete."]},{"id":"Q237","s":"Executives want to compare HR cost and productivity against international logistics companies. Available benchmarks include businesses with different labour models and service mixes. What should HR do?","o":["Select relevant peer groups, normalize definitions and operating context, compare ranges and drivers, and use findings to test internal practices.","Compare against published sector averages and explain the main differences in footnotes.","Choose a smaller set of companies with similar scale and compare standardized cost metrics.","Set HR cost targets at the lowest observed benchmark to accelerate efficiency."]},{"id":"Q272","s":"Employee engagement scores are high in several cargo hubs, yet near-miss reporting and upward feedback are low. The COO concludes that the culture is healthy. What is your response?","o":["Use the existing scores as evidence of a positive culture and address reporting through a separate compliance initiative.","Triangulate survey, behavioural and safety-reporting evidence with confidential interviews across roles and shifts and test competing explanations.","Commission a new engagement survey with additional safety questions.","Run targeted focus groups and compare results with the engagement survey."]},{"id":"Q302","s":"A new staffing model will change shift assignments across hubs. Rumours spread after managers receive different messages. What communication plan is best?","o":["Issue an executive announcement with FAQs and brief all station managers together.","Let each station communicate local implications independently to avoid confusion from central messages.","Align a single decision narrative and confirmed facts, tailor messages by audience, equip managers and create feedback and update channels.","Provide a standard detailed email to all employees and follow up with nonresponders."]},{"id":"Q328","s":"A new warehouse system is due to go live in six weeks. Training attendance targets are achievable, but simulations reveal that some supervisors cannot handle exceptions. What is the best L&D response?","o":["Increase attendance and completion reporting to ensure all participants meet the training target.","Deliver the planned sessions and ask managers to coach low performers after go-live.","Prioritize role-based practice on exceptions, certify demonstrated readiness, provide floor support and measure post-launch performance.","Add refresher sessions and a knowledge check for supervisors who struggled."]},{"id":"Q333","s":"A station director attributes missed turnaround targets to a lack of staff and requests more recruitment. Your data shows uneven shift productivity and vacancies. How should you engage?","o":["Approve recruitment in line with budget and let Operations resolve productivity separately.","Jointly diagnose demand, workflow, skills, staffing and constraints, agree a solution owner and track operational results.","Offer temporary hiring for proven vacancies while jointly reviewing productivity and shift allocation.","Ask the station to complete a headcount business case before HR evaluates the request."]},{"id":"Q341","s":"A new HR platform promises centralized skills profiles, rostering integration and employee analytics. Business units have inconsistent job codes and legacy records. What is the best decision?","o":["Implement a single common data template across units before evaluating integration needs.","Choose the fastest deployment vendor and plan to reconcile the data after launch.","Define priority use cases, data ownership and quality standards, validate integration and privacy controls, and pilot before scaling.","Select the platform based on functionality and start with a limited pilot while cleansing records."]},{"id":"Q345","s":"A report shows high turnover among warehouse employees with low engagement scores. The sponsor wants to target those employees with retention bonuses. What should you advise?","o":["Use the historical relationship to prioritize retention conversations with employees identified as high risk.","Apply bonuses to all employees with low engagement scores because turnover is expensive.","Compare engagement and turnover by department and tenure, then discuss findings with managers.","Check sample, timing, data quality and confounders; examine segments and root causes using appropriate privacy controls before testing an intervention."]},{"id":"Q357","s":"Growth in freight forwarding and contract logistics creates overlap between commercial, customer service and warehouse account ownership. What should HR recommend?","o":["Add a coordination manager to each business unit to resolve recurring disputes.","Create cross-functional account teams and clarify handover responsibilities.","Map customer journeys and decision rights, compare design options against service and cost, and validate interfaces before implementation.","Centralize the overlapping functions under one executive to remove reporting ambiguity."]},{"id":"Q366","s":"SAL plans a new operating model for integrated freight forwarding and warehousing with multiple systems, roles and handovers changing. What change approach is strongest?","o":["Schedule a common rollout date followed by communication, training and support.","Sequence workstreams into a common timeline and assign change champions in each unit.","Build a phased roadmap with outcomes, dependencies, sponsor roles, local readiness gates, reinforcement and measures of adoption.","Allow each business unit to choose implementation dates and practices independently."]},{"id":"Q377","s":"An assessment center is used to decide readiness for critical logistics leadership roles. Assessors differ substantially in ratings, and some exercises have weak links to the roles. What should HR do?","o":["Average all assessor ratings to reduce individual subjectivity and continue using existing exercises.","Run an assessor calibration session and review unusually divergent ratings before the next panel.","Review job relevance and scoring anchors, calibrate assessors, examine reliability and fairness evidence, and revise before interpreting high-stakes results.","Use the most experienced assessor's rating as the deciding score when disagreement occurs."]},{"id":"Q386","s":"Commercial and warehouse teams dispute missed customer delivery commitments. Their individual KPIs reward sales wins and throughput respectively, while handover failures persist. What should HR change?","o":["Retain the existing KPIs and address disputes through quarterly performance meetings.","Ask managers to use discretionary performance ratings for collaboration.","Facilitate shared outcome and handover measures, retain controllable role KPIs and calibrate ratings with evidence across teams.","Introduce a joint service KPI as an additional objective for both teams."]},{"id":"Q416","s":"A prospective e-commerce client requests guaranteed rapid throughput with penalties for misses. Sales wants HR to confirm staffing feasibility before pricing is finalized. What do you do?","o":["Provide an estimated staffing range and ask Operations to validate the operational assumptions.","Translate contract assumptions into workforce capacity, skills, scheduling and cost, and jointly flag service and margin sensitivities before commitment.","Offer indicative recruitment lead times and costs based on the latest contract.","Commit to the requested headcount and finalize the workforce plan after award."]},{"id":"Q441","s":"A six-site HR transformation faces a vendor delay, inconsistent data and a fixed executive milestone. Workstream leads report individually that their tasks remain on track. What should you do?","o":["Keep the original milestone and require workstream leads to manage delays internally.","Ask workstream leads to update their plans and conduct weekly risk meetings.","Review the integrated critical path and dependencies, quantify risk, agree recovery options and escalate decisions with owners and milestones.","Add resources to the delayed vendor workstream to recover the original date."]},{"id":"Q458","s":"A new logistics business team joins SAL with an entrepreneurial culture and rapid decision-making, while existing cargo operations emphasize standardization and reliability. How should you approach integration?","o":["Allow both cultures to remain separate and intervene only if conflicts affect performance.","Hold joint culture workshops to agree common values and identify differences.","Apply the established SAL culture framework uniformly to accelerate integration.","Identify what must be common for safety, governance and customer trust, preserve valuable local strengths, and co-design integration behaviours and routines."]},{"id":"Q476","s":"Feedback from station leaders suggests your direct style discourages them from raising implementation concerns. You believe speed is essential and your team delivers on time. How do you respond?","o":["Seek specific examples from different stakeholders, test how your style affects decisions and agree feedback checkpoints while adapting your approach.","Explain the time pressure and ask stakeholders to raise concerns earlier through formal channels.","Keep your style consistent because delivery results suggest it is effective.","Discuss the feedback with a trusted colleague and adjust meeting facilitation to invite more input."]},{"id":"Q495","s":"Competitors are targeting logistics talent and advertising integrated solutions at aggressive prices. The strategy team asks HR for a recommendation. What should you do?","o":["Triangulate labour market, customer and competitor signals, identify capability and talent implications, and test targeted actions with strategy and commercial leaders.","Match competitors' advertised pay and service model to reduce the risk of losing talent and customers.","Request an external market report and summarize the most visible competitor initiatives.","Benchmark key-role pay and recruitment demand, then propose targeted retention measures."]},{"id":"Q509","s":"SAL aims to expand integrated logistics while maintaining cargo-handling resilience. The HR budget cannot fund all capability initiatives. How should you prioritize?","o":["Translate strategic priorities into capabilities, identify critical gaps and dependencies, and allocate resources using value, risk and readiness criteria.","Prioritize initiatives directly requested by the two business-unit heads and review common needs.","Fund a broad leadership development program across all divisions to support the strategy.","Maintain current HR investments until growth plans are finalized to preserve stability."]},{"id":"Q520","s":"Turnover among certified shift supervisors is rising. Operations requests a substantial across-the-board allowance, while Finance wants to contain fixed costs. What is the best recommendation?","o":["Increase base salaries across the entire operational workforce to avoid perceptions of unfairness.","Introduce a retention bonus for all certified supervisors before more resignations occur.","Benchmark supervisor pay and propose a targeted allowance for the hardest-to-fill locations.","Diagnose market and internal equity gaps, model targeted reward options and retention outcomes, and test a time-bound intervention."]},{"id":"Q522","s":"In an operating-model workshop, Cargo Handling and Logistics disagree about who owns customer escalation. The session is running late and both directors are entrenched. What should you do?","o":["Ask the sponsor to decide and end the workshop to protect the schedule.","Propose a compromise that splits responsibility equally to move the session forward.","Pause the workshop, ask both leaders to prepare evidence and reconvene with a neutral chair.","Reframe around the customer outcome, surface facts and decision criteria, structure options and secure an owner or defined escalation for unresolved issues."]},{"id":"Q527","s":"A board committee requests a one-page workforce update before approving growth investment. HR has extensive data on hiring, turnover and training, but several risks are still uncertain. What is the best report?","o":["Provide the full HR dashboard so committee members can explore the data themselves.","Present the main workforce indicators with traffic-light status and a short commentary.","Summarize the department's achievements and include a detailed appendix of risks and metrics.","Lead with strategic workforce readiness, material risks and trends, show evidence and uncertainty, and specify decisions or actions needed."]},{"id":"Q563","s":"A new digital onboarding process is launched. Ninety-five percent of users attended training, but managers still rely on spreadsheets. How should HR assess change?","o":["Measure adoption through user surveys and manager check-ins, and offer additional training.","Measure actual system usage, process completion, error rates and user barriers against baseline, then adapt reinforcement by segment.","Track completion of training and communications as the primary measures of change progress.","Count the number of teams with login credentials and consider the rollout complete."]},{"id":"Q569","s":"You need station directors to release supervisors for cross-hub development assignments, but they report to Operations and face tight service targets. How do you gain commitment?","o":["Request the COO's sponsorship and propose staggered releases to limit shortages.","Share the executive succession priorities and ask directors to nominate volunteers.","Escalate nonparticipation as failure to support the talent strategy.","Co-design assignments with operational leaders, show the succession and capacity benefit, negotiate coverage and secure reciprocal commitments."]},{"id":"Q595","s":"A hub's monthly recognition ceremony celebrates record throughput but rarely acknowledges risk prevention or cross-team support. What change would best reinforce the desired culture?","o":["Launch a separate annual safety recognition day alongside throughput awards.","Redesign recognition around evidence of safe, reliable delivery and collaboration, involve staff in selecting examples and have leaders model the trade-offs.","Retain the existing ceremony but add an award for safety and teamwork.","Keep throughput recognition and use internal communications to remind teams about safety and collaboration."]},{"id":"Q597","s":"A pulse survey shows weak engagement among night-shift warehouse staff, while daytime teams report strong engagement. Managers propose a division-wide recognition event. What would you recommend?","o":["Repeat the survey after the peak season before deciding on action.","Identify shift-specific drivers through representative listening, prioritize feasible changes with local managers, and measure follow-through and engagement by shift.","Increase the frequency of engagement activities across the business unit.","Hold night-shift listening sessions and introduce a targeted recognition initiative."]},{"id":"Q621","s":"SAL needs to attract digital and specialist logistics talent while maintaining its reputation for operational reliability. Candidate feedback says advertised flexibility differs from site realities. What should HR do?","o":["Research target talent needs and actual employee experience, define differentiated credible EVP propositions, and align recruitment messages and employment practices.","Benchmark attractive competitors and incorporate their most popular benefits in SAL's messaging.","Emphasize career growth and flexibility in advertising to increase applications, then explain role constraints during interviews.","Refresh recruitment content with employee stories from digital and specialist roles and clarify site-based expectations."]},{"id":"Q636","s":"The CHRO asks you to redesign the scorecard for integrated logistics growth. The current report contains 40 HR activity measures. What should the new design prioritize?","o":["Select a concise set of strategic outcomes and leading drivers linked to service, capability, cost and risk; define ownership, targets and review actions.","Reduce the number of measures to those most frequently requested by the executive committee.","Retain the activity dashboard and add a separate page showing workforce satisfaction and turnover.","Adopt a standard external HR scorecard to simplify comparisons across business units."]},{"id":"Q652","s":"A proposed digital roster will share employee information with a regional software provider. The project sponsor wants a quick implementation. What should the HR director do?","o":["Map the data flows and applicable privacy, employment and contractual requirements with specialists, and agree decision gates and controls before rollout.","Proceed with standard vendor terms and conduct a compliance review after deployment.","Select a local hosting option and assume the remaining privacy requirements are addressed.","Ask Legal and IT Security to review the vendor contract and implement their recommendations."]},{"id":"Q672","s":"Seasonal demand and new warehouse contracts may change staffing requirements over the next year. Executives want forecasts at role and site level despite inconsistent historical data. What approach is strongest?","o":["Use last year's staffing-to-volume ratio and extrapolate it across all expected contracts.","Validate historical inputs, model demand and workforce flows with scenarios and uncertainty ranges, back-test and refresh as actuals emerge.","Build forecasts from historical staffing trends and adjust for known contracts with Operations.","Ask each site to submit monthly headcount forecasts and consolidate them centrally."]},{"id":"Q693","s":"A competitor introduces automated cargo documentation and executives ask whether SAL should follow. The current vendor recommends its own solution. How do you approach the request?","o":["Commission a consultant to produce a technology landscape and decide from that report.","Explore the actual bottleneck, compare independent evidence and alternative operating models, then test a bounded use case.","Recommend adopting the incumbent vendor's product because integration should be easier.","Arrange demonstrations with several vendors and request case studies before recommending a solution."]},{"id":"Q730","s":"A contract logistics operation is growing revenue but labour cost per shipment is rising. The COO asks for a reduction in headcount. What is the best response?","o":["Compare headcount against similar warehouses and propose a standard staffing ratio.","Decompose cost per shipment by volume, mix, hours, utilization and labour rate; model redesign and staffing options against service risk.","Implement a temporary recruitment freeze across the division and review cost next quarter.","Identify overtime and agency cost hot spots and set reduction targets with local managers."]},{"id":"Q770","s":"Finance asks HR to compare two staffing alternatives for a warehouse expansion: permanent hiring with recurring cost, or agency labour with higher hourly rates but flexibility. What analysis is most useful?","o":["Calculate annualized cost for each option at the current forecast and show the break-even point.","Choose the option with the lowest first-quarter cash outlay to protect the budget.","Compare monthly payroll headcount costs and recommend the lower-cost option.","Compare total cost and contribution under volume scenarios, including recruitment, training, utilization, overtime and service risk."]},{"id":"Q776","s":"An upcoming customer assurance review reveals inconsistent training records and expired access permissions across stations. What should the HR director prioritize?","o":["Focus on the largest station's files because it is most likely to be sampled.","Contain unauthorized access risk, reconcile records with authoritative evidence, assign owners and implement recurring controls with audit trails.","Establish a task force to bring all files up to date before the review and report gaps.","Ask each station to certify that its local records are current."]},{"id":"Q779","s":"Warehouse supervisors oppose a new system because they expect slower work and fear that productivity data will be used unfairly. The sponsor asks HR to enforce adoption. What should you do?","o":["Ask line managers to set adoption targets and report resistance weekly.","Hold listening sessions and provide extra coaching while reiterating adoption expectations.","Surface workflow and fairness concerns, test the system with supervisors, address valid barriers and agree transparent expectations and accountability.","Treat persistent concerns as noncompliance and begin formal performance action."]},{"id":"Q822","s":"The executive committee favours opening a new warehouse on an ambitious date. Your workforce readiness evidence shows a critical certification gap. The sponsor expects HR to support the date. What do you do?","o":["Raise the concern privately with the sponsor before the meeting and request that they present the risk.","Wait for Safety or Operations to raise the issue because they own operational readiness.","Recommend the launch date with a caveat that HR will intensify training.","State the gap and its implications, offer phased launch options and specify the minimum readiness conditions for each."]},{"id":"Q827","s":"Four hubs report different definitions of supervisor turnover and vacancy rates, making comparisons unreliable. Leadership requests a single dashboard. What should you do?","o":["Define common metric formulas, populations, periods, exclusions and data owners; validate baselines and allow clearly labelled local breakdowns.","Show each hub's current indicators with footnotes explaining differences.","Adopt the HR system's default turnover and vacancy definitions across all reports.","Agree on a common definition with hub HR leads and restate recent reports where practical."]},{"id":"Q888","s":"A new operating model was launched at two cargo hubs. Customer complaints and absenteeism increased at one hub only. Executives blame local leadership. How should you diagnose?","o":["Replace the local change lead because the second hub implemented successfully.","Conduct structured interviews and a local process review at the affected hub.","Ask the affected hub to develop an action plan based on its own root-cause analysis.","Compare process, workload, role clarity, leadership practices and baseline trends across hubs, using data and interviews before targeting root causes."]},{"id":"Q902","s":"Two critical cargo station leaders may retire within 18 months. Existing succession slates list high performers, but there is limited evidence of multi-site leadership readiness. What should you do?","o":["Identify external candidates and prepare internal nominees through leadership training.","Retain the existing slate until retirement dates are confirmed to avoid unnecessary disruption.","Ask each hub to nominate replacements and consolidate names for executive approval.","Reassess role-critical readiness with calibrated evidence, set development assignments and emergency cover, and review progress quarterly."]},{"id":"Q916","s":"During preparation for an executive service review, an operations leader asks HR to exclude agency-worker fatigue complaints from a workforce risk report until the customer renewal is signed. The complaints are not yet fully investigated. What should you do?","o":["Delay reporting pending investigation, but ask site managers to monitor working hours.","Remove the complaints from the review and revisit them after renewal.","Include the substantiated facts and unresolved risk separately, protect identities, and agree an urgent investigation and mitigation plan.","Tell the leader you will include the concerns in a restricted appendix for the governance committee while investigating."]},{"id":"Q932","s":"A proposal uses AI to shortlist candidates for time-sensitive logistics roles. It promises faster recruitment but has limited evidence for local populations. What should HR recommend?","o":["Deploy across all high-volume roles because the current manual process is slower.","Use the vendor's validation documentation and require recruiters to review rejected applicants on request.","Run a small pilot with recruiter review and assess speed and candidate feedback.","Define the decision use case, test accuracy and fairness with relevant data, retain accountable human review and monitor outcomes before broader use."]},{"id":"Q934","s":"A new logistics director says HR has previously promised recruitment support but missed mobilization dates. The director refuses to share the next contract pipeline with HR. How do you rebuild trust?","o":["Acknowledge the missed commitments, agree a realistic shared forecast and service milestones, and report progress and exceptions regularly.","Escalate the director's lack of cooperation to the CHRO before discussing the service history.","Offer a dedicated recruitment business partner and review delivery after the first month.","Present HR's overall recruitment performance to demonstrate the previous failure was unusual."]},{"id":"Q938","s":"Cargo demand forecasts show a seasonal peak but volumes and aircraft arrivals may vary sharply by hub and shift. Operations requests a fixed 12% headcount increase. How should HR respond?","o":["Review historical peak overtime and agree temporary resources for the busiest hubs.","Approve hiring for currently vacant positions first and monitor whether overtime falls.","Apply the requested percentage consistently across hubs to keep planning fair and simple.","Model workloads by demand, role and shift, test capacity scenarios including absence and qualifications, and agree flexible staffing triggers."]},{"id":"Q940","s":"Senior leaders endorse collaboration, yet functional heads reward their teams for meeting local targets even if another unit inherits service problems. What should HR recommend?","o":["Calibrate agreed leadership behaviours, align shared outcome measures and performance reviews, and have executives address contrary behaviour consistently.","Ask business-unit heads to communicate collaboration priorities more frequently.","Conduct an executive team-building retreat and encourage joint problem-solving.","Introduce a leadership charter and cross-functional feedback in annual evaluations."]},{"id":"Q947","s":"HR proposes a specialist certification and supervisor development initiative requiring significant investment. Finance asks for the expected business return. How should you build the case?","o":["Estimate savings from lower turnover and overtime using conservative assumptions and compare them with programme cost.","Use the estimated value of a reduction in all operational errors and present it as guaranteed programme savings.","Quantify baseline operational and workforce costs, estimate benefits under scenarios with attribution assumptions, include full costs and nonfinancial risk benefits, and define evaluation gates.","Benchmark programme cost per participant and show that it is below similar external initiatives."]},{"id":"Q965","s":"SAL Logistics plans to bid for a complex pharma cold-chain contract requiring experienced operational leaders within three months. Several referrals are available but capability varies. What recruitment approach should you lead?","o":["Define evidence-based role criteria with Operations, use structured job-relevant assessment, build a staged hiring pipeline and contingency plan.","Use a specialist recruiter and structured interviews focused on prior cold-chain experience.","Prioritize referrals with sector experience and validate references after shortlisting.","Fill the roles from general logistics candidates quickly and rely on onboarding for specialist gaps."]},{"id":"Q976","s":"After a supervisor academy, one hub's cargo errors fall 20%. The L&D team claims the academy delivered the reduction, but volume and equipment also changed. What evidence would best support the claim?","o":["Treat the full reduction as training impact because it followed programme completion.","Compare trained and untrained supervisors in similar roles and review error trends over time.","Compare pre/post trends with a credible comparison group or staggered rollout, account for changes in volume and equipment, and examine mechanism evidence.","Ask supervisors and managers to estimate how much of the improvement resulted from the academy."]}]</script>
+<script type="application/json" id="text-data">{"instruction":"For each fictional scenario, select the single most effective response (A–D). Assume you are an HR director with responsibility to advise and coordinate within normal governance."}</script>
+<script>
+(function () {
+  'use strict';
+
+  var ITEMS = JSON.parse(document.getElementById('item-data').textContent);
+  var TEXT = JSON.parse(document.getElementById('text-data').textContent);
+  var TOTAL = ITEMS.length;
+  var LETTERS = ['A', 'B', 'C', 'D'];
+  var LIMIT_MIN = 75;
+  var LIMIT_MS = LIMIT_MIN * 60 * 1000;
+  var WARN_MS = 15 * 60 * 1000;
+  var STORE_KEY = 'sal-hr-sjt.candidate.v1';
+  var SB_URL = 'https://qrfeedpxrzkqlawvlzfe.supabase.co';
+  var SB_KEY = 'sb_publishable_7sYZ_OJwLr2o98uE-IRmHg_gxu26R1e';
+  var ID_RULE = /^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/;
+  var EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  var byId = {};
+  ITEMS.forEach(function (it) { byId[it.id] = it; });
+
+  function $(id) { return document.getElementById(id); }
+
+  /* Storage is optional: every call is wrapped so the test runs without it. */
+  var store = {
+    read: function () {
+      try { var raw = window.localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; }
+      catch (e) { return null; }
+    },
+    write: function (value) {
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(value)); return true; }
+      catch (e) { return false; }
+    },
+    clear: function () {
+      try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* nothing to clear */ }
+    }
+  };
+
+  var state = null;
+  var lastTick = 0;
+  var tickCount = 0;
+  var timerHandle = null;
+
+  function freshState() {
+    return { v: 1, phase: 'start', fullName: '', workEmail: '', candidateId: '', order: [], idx: 0, answers: {}, flags: {}, timeMs: {},
+      startedAt: null, deadline: null, submittedAt: null, submissionType: null, submissionId: null, sent: false };
+  }
+
+  function valid(s) {
+    if (!s || s.v !== 1 || typeof s !== 'object') return null;
+    if (['start', 'test', 'review', 'done'].indexOf(s.phase) === -1) return null;
+    if (s.phase === 'start') return freshState();
+    if (!Array.isArray(s.order) || s.order.length !== TOTAL) return null;
+    var seen = {};
+    for (var i = 0; i < s.order.length; i++) {
+      if (!byId[s.order[i]] || seen[s.order[i]]) return null;
+      seen[s.order[i]] = true;
+    }
+    if (typeof s.deadline !== 'number' || !s.startedAt || !s.fullName || !s.workEmail) return null;
+    s.candidateId = s.candidateId || '';
+    s.submissionId = s.submissionId || newId();
+    s.sent = !!s.sent;
+    s.answers = s.answers || {}; s.flags = s.flags || {}; s.timeMs = s.timeMs || {};
+    s.idx = Math.min(Math.max(0, s.idx | 0), TOTAL - 1);
+    return s;
+  }
+
+  function save() { store.write(state); }
+
+  function newId() {
+    try { if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID(); } catch (e) { /* fall through */ }
+    var h = '0123456789abcdef', s = '';
+    for (var i = 0; i < 36; i++) {
+      if (i === 8 || i === 13 || i === 18 || i === 23) s += '-';
+      else if (i === 14) s += '4';
+      else if (i === 19) s += h[8 + Math.floor(Math.random() * 4)];
+      else s += h[Math.floor(Math.random() * 16)];
+    }
+    return s;
+  }
+
+  function shuffledIds() {
+    var ids = ITEMS.map(function (it) { return it.id; });
+    for (var i = ids.length - 1; i > 0; i--) {
+      var j;
+      try {
+        var buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        j = buf[0] % (i + 1);
+      } catch (e) {
+        j = Math.floor(Math.random() * (i + 1));
+      }
+      var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+    }
+    return ids;
+  }
+
+  function answeredCount() {
+    var n = 0;
+    state.order.forEach(function (id) { if (state.answers[id]) n++; });
+    return n;
+  }
+  function flaggedCount() {
+    var n = 0;
+    state.order.forEach(function (id) { if (state.flags[id]) n++; });
+    return n;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function clock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(s / 3600) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
+  }
+  function localStamp(iso) {
+    var d = new Date(iso);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fileName() {
+    var d = new Date(state.submittedAt);
+    var stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+    var ref = state.candidateId || state.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'candidate';
+    return 'SAL-HR-SJT_' + ref + '_' + stamp + '.json';
+  }
+
+  /* ---------- Views ---------- */
+
+  function show(phase) {
+    $('viewStart').hidden = phase !== 'start';
+    $('viewTest').hidden = phase !== 'test';
+    $('viewReview').hidden = phase !== 'review';
+    $('viewDone').hidden = phase !== 'done';
+    $('navTest').hidden = phase !== 'test';
+    $('navReview').hidden = phase !== 'review';
+    var running = phase === 'test' || phase === 'review';
+    $('barRight').hidden = !running;
+    $('track').hidden = !running;
+    if (!running) $('warning').hidden = true;
+    $('main').scrollTop = 0;
+  }
+
+  function renderStart() {
+    show('start');
+    $('instruction').textContent = TEXT.instruction;
+    $('factCount').textContent = TOTAL;
+  }
+
+  function renderItem(moveFocus) {
+    show('test');
+    var id = state.order[state.idx];
+    var item = byId[id];
+    var chosen = state.answers[id] || null;
+
+    $('progressLabel').textContent = 'Item ' + (state.idx + 1) + ' of ' + TOTAL;
+    $('trackFill').style.width = ((state.idx + 1) / TOTAL * 100) + '%';
+    $('itemNo').textContent = 'Item ' + (state.idx + 1) + ' of ' + TOTAL;
+    $('flagMark').hidden = !state.flags[id];
+    $('scenario').textContent = item.s;
+
+    var box = $('options');
+    box.textContent = '';
+    LETTERS.forEach(function (letter, i) {
+      var label = document.createElement('label');
+      label.className = 'opt' + (chosen === letter ? ' selected' : '');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'response';
+      input.id = 'response' + letter;
+      input.value = letter;
+      input.checked = chosen === letter;
+      input.addEventListener('change', function () { choose(letter); });
+      var badge = document.createElement('span');
+      badge.className = 'letter';
+      badge.textContent = letter;
+      var text = document.createElement('span');
+      text.className = 'text';
+      text.textContent = item.o[i];
+      label.appendChild(input); label.appendChild(badge); label.appendChild(text);
+      box.appendChild(label);
+    });
+
+    $('clearBtn').hidden = !chosen;
+    $('prevBtn').disabled = state.idx === 0;
+    $('nextBtn').textContent = state.idx === TOTAL - 1 ? 'Go to review' : 'Next';
+    $('flagBtn').setAttribute('aria-pressed', state.flags[id] ? 'true' : 'false');
+    $('flagBtn').textContent = state.flags[id] ? 'Remove flag' : 'Flag for review';
+    if (moveFocus) $('scenario').focus({ preventScroll: true });
+  }
+
+  function choose(letter) {
+    var id = state.order[state.idx];
+    state.answers[id] = letter;
+    save();
+    var labels = $('options').children;
+    for (var i = 0; i < labels.length; i++) {
+      labels[i].classList.toggle('selected', LETTERS[i] === letter);
+    }
+    $('clearBtn').hidden = false;
+  }
+
+  function renderReview() {
+    show('review');
+    $('progressLabel').textContent = 'Review';
+    $('trackFill').style.width = '100%';
+    var answered = answeredCount();
+    $('cntAnswered').textContent = answered;
+    $('cntUnanswered').textContent = TOTAL - answered;
+    $('cntFlagged').textContent = flaggedCount();
+    var grid = $('grid');
+    grid.textContent = '';
+    state.order.forEach(function (id, i) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      var isAnswered = !!state.answers[id];
+      var isFlagged = !!state.flags[id];
+      b.className = 'cell' + (isAnswered ? ' answered' : '') + (isFlagged ? ' flagged' : '');
+      b.textContent = i + 1;
+      b.setAttribute('aria-label', 'Item ' + (i + 1) + ', ' + (isAnswered ? 'answered' : 'unanswered') + (isFlagged ? ', flagged' : ''));
+      b.addEventListener('click', function () { state.phase = 'test'; state.idx = i; save(); renderItem(true); });
+      li.appendChild(b);
+      grid.appendChild(li);
+    });
+    $('reviewTitle').focus({ preventScroll: true });
+  }
+
+  function renderDone() {
+    show('done');
+    stopTimer();
+    $('doneNote').textContent = state.submissionType === 'time_expired'
+      ? 'The time limit was reached and the test was submitted automatically. Your responses have been recorded. No further changes can be made.'
+      : 'Your responses have been recorded. No further changes can be made.';
+    $('doneId').textContent = state.fullName + ' (' + state.workEmail + ')' + (state.candidateId ? ', ID ' + state.candidateId : '');
+    $('doneAt').textContent = localStamp(state.submittedAt);
+    showDelivery();
+    $('doneTitle').focus({ preventScroll: true });
+  }
+
+  function render(moveFocus) {
+    if (state.phase === 'start') renderStart();
+    else if (state.phase === 'test') renderItem(moveFocus);
+    else if (state.phase === 'review') renderReview();
+    else renderDone();
+  }
+
+  /* ---------- Timer ---------- */
+
+  function tick() {
+    if (!state || (state.phase !== 'test' && state.phase !== 'review')) return;
+    var now = Date.now();
+    var delta = now - lastTick;
+    lastTick = now;
+    if (state.phase === 'test' && !document.hidden && delta > 0 && delta < 5000) {
+      var id = state.order[state.idx];
+      state.timeMs[id] = (state.timeMs[id] || 0) + delta;
+    }
+    var remaining = state.deadline - now;
+    $('timerValue').textContent = clock(remaining);
+    var warn = remaining <= WARN_MS;
+    $('timer').classList.toggle('warn', warn);
+    if ($('warning').hidden === warn) $('warning').hidden = !warn;
+    if (remaining <= 0) { submit('time_expired'); return; }
+    if (++tickCount % 10 === 0) save();
+  }
+
+  function startTimer() {
+    stopTimer();
+    lastTick = Date.now();
+    tick();
+    timerHandle = window.setInterval(tick, 500);
+  }
+  function stopTimer() {
+    if (timerHandle !== null) { window.clearInterval(timerHandle); timerHandle = null; }
+  }
+
+  /* ---------- Submission and response file ---------- */
+
+  function submit(type) {
+    if (state.phase === 'done') return;
+    var now = Date.now();
+    var end = type === 'time_expired' ? Math.min(now, state.deadline) : now;
+    state.phase = 'done';
+    state.submissionType = type;
+    state.submittedAt = new Date(end).toISOString();
+    save();
+    ['confirmDlg', 'resetDlg'].forEach(function (d) { try { if ($(d).open) $(d).close(); } catch (e) { /* not open */ } });
+    renderDone();
+    send();
+  }
+
+  function buildResponse() {
+    return {
+      schema: 'sal-hr-sjt-response/1',
+      submissionId: state.submissionId,
+      test: 'SAL HR Director SJT',
+      fullName: state.fullName,
+      workEmail: state.workEmail,
+      candidateId: state.candidateId,
+      startedAt: state.startedAt,
+      submittedAt: state.submittedAt,
+      submissionType: state.submissionType,
+      timeLimitMinutes: LIMIT_MIN,
+      elapsedSeconds: Math.round((new Date(state.submittedAt) - new Date(state.startedAt)) / 1000),
+      itemCount: TOTAL,
+      answeredCount: answeredCount(),
+      responses: state.order.map(function (id, i) {
+        return {
+          position: i + 1,
+          itemId: id,
+          selected: state.answers[id] || null,
+          timeSeconds: Math.round((state.timeMs[id] || 0) / 1000),
+          flagged: !!state.flags[id]
+        };
+      })
+    };
+  }
+
+  /* Delivery to HNI: one row per submission, safe to repeat (the server ignores a repeated submissionId). */
+  var sending = false;
+  var retryHandle = null;
+
+  function showDelivery() {
+    var note = $('delivery'), again = $('resendBtn'), cell = $('doneDelivery');
+    if (state.sent) {
+      cell.textContent = 'Received by HNI';
+      note.textContent = 'Your responses have been received by HNI. You may close this window.';
+      again.hidden = true;
+    } else if (sending) {
+      cell.textContent = 'Sending';
+      note.textContent = 'Sending your responses to HNI. Keep this window open.';
+      again.hidden = true;
+    } else {
+      cell.textContent = 'Not yet sent';
+      note.textContent = 'Your responses have not been sent yet. Check the internet connection and select Send again. If it still fails, select Download a copy and send the file to your HNI contact. Do not close this window.';
+      again.hidden = false;
+    }
+  }
+
+  function send() {
+    if (!state || state.phase !== 'done' || state.sent || sending) return;
+    sending = true;
+    showDelivery();
+    var done = function (ok) {
+      sending = false;
+      if (ok) {
+        state.sent = true;
+        save();
+        if (retryHandle !== null) { window.clearInterval(retryHandle); retryHandle = null; }
+      } else if (retryHandle === null) {
+        retryHandle = window.setInterval(send, 20000);
+      }
+      if (state.phase === 'done') showDelivery();
+    };
+    try {
+      window.fetch(SB_URL + '/rest/v1/rpc/sjt_submit', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: buildResponse() })
+      }).then(function (res) { done(res.ok); }, function () { done(false); });
+    } catch (e) { done(false); }
+  }
+
+  var downloads = null;
+  if (window.claude && typeof window.claude.use === 'function') {
+    try { window.claude.use('downloads').then(function (d) { downloads = d; }, function () { downloads = null; }); }
+    catch (e) { downloads = null; }
+  }
+
+  function setStatus(msg) { $('saveStatus').textContent = msg; }
+
+  function saveFile() {
+    var name = fileName();
+    var text = JSON.stringify(buildResponse(), null, 2);
+    if (downloads) {
+      downloads.save({ filename: name, data: text }).then(function () {
+        setStatus('Response file saved: ' + name);
+      }, function () {
+        setStatus('The file was not saved. Select Download response file again, or use Copy response data.');
+      });
+      return;
+    }
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      setStatus('Download started: ' + name + '. If no file appears, use Copy response data.');
+    } catch (e) {
+      setStatus('The file could not be downloaded on this device. Use Copy response data.');
+    }
+  }
+
+  function copyData() {
+    var text = JSON.stringify(buildResponse(), null, 2);
+    function manual() {
+      var ta = $('rawData');
+      ta.hidden = false; ta.value = text; ta.focus(); ta.select();
+      setStatus('Copying is not available on this device. The response data is shown below: select all of it and copy it.');
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        setStatus('Response data copied. Send it to your HNI contact if asked.');
+      }, manual);
+    } catch (e) { manual(); }
+  }
+
+  /* ---------- Events ---------- */
+
+  $('startForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var fields = [
+      { el: 'fullName', err: 'nameError', ok: function (v) { return v.length >= 3 && /\S\s+\S/.test(v); }, msg: 'Enter your full name: first name and family name.' },
+      { el: 'workEmail', err: 'emailError', ok: function (v) { return EMAIL_RULE.test(v); }, msg: 'Enter a valid work email address, for example name@company.com.' },
+      { el: 'candidateId', err: 'idError', ok: function (v) { return v === '' || ID_RULE.test(v); }, msg: 'Enter the candidate ID as issued: 2 to 32 letters, digits, hyphens or underscores, with no spaces. Leave it blank if none was issued.' }
+    ];
+    var values = {}, firstBad = null;
+    fields.forEach(function (f) {
+      var v = $(f.el).value.replace(/\s+/g, ' ').trim();
+      values[f.el] = v;
+      var good = f.ok(v);
+      $(f.err).textContent = good ? '' : f.msg;
+      $(f.err).hidden = good;
+      if (good) $(f.el).removeAttribute('aria-invalid'); else { $(f.el).setAttribute('aria-invalid', 'true'); firstBad = firstBad || f.el; }
+    });
+    if (firstBad) { $(firstBad).focus(); return; }
+    var now = Date.now();
+    state = freshState();
+    state.phase = 'test';
+    state.fullName = values.fullName;
+    state.workEmail = values.workEmail.toLowerCase();
+    state.candidateId = values.candidateId;
+    state.submissionId = newId();
+    state.order = shuffledIds();
+    state.startedAt = new Date(now).toISOString();
+    state.deadline = now + LIMIT_MS;
+    save();
+    renderItem(true);
+    startTimer();
+  });
+
+  $('prevBtn').addEventListener('click', function () {
+    if (state.idx > 0) { state.idx--; save(); renderItem(true); }
+  });
+  $('nextBtn').addEventListener('click', function () {
+    if (state.idx < TOTAL - 1) { state.idx++; save(); renderItem(true); }
+    else { state.phase = 'review'; save(); renderReview(); }
+  });
+  $('flagBtn').addEventListener('click', function () {
+    var id = state.order[state.idx];
+    if (state.flags[id]) delete state.flags[id]; else state.flags[id] = true;
+    save();
+    renderItem(false);
+  });
+  $('clearBtn').addEventListener('click', function () {
+    delete state.answers[state.order[state.idx]];
+    save();
+    renderItem(false);
+  });
+  $('toReviewBtn').addEventListener('click', function () { state.phase = 'review'; save(); renderReview(); });
+  $('backBtn').addEventListener('click', function () { state.phase = 'test'; save(); renderItem(true); });
+
+  $('submitBtn').addEventListener('click', function () {
+    var missing = TOTAL - answeredCount();
+    $('confirmCount').textContent = missing === 0
+      ? 'All ' + TOTAL + ' items have a response.'
+      : missing === 1 ? '1 item is unanswered.' : missing + ' items are unanswered.';
+    openDialog('confirmDlg');
+  });
+  $('confirmCancel').addEventListener('click', function () { $('confirmDlg').close(); });
+  $('confirmSubmit').addEventListener('click', function () { submit('candidate'); });
+
+  $('resendBtn').addEventListener('click', send);
+  $('downloadBtn').addEventListener('click', saveFile);
+  $('copyBtn').addEventListener('click', copyData);
+
+  $('resetBtn').addEventListener('click', function () { openDialog('resetDlg'); });
+  $('resetCancel').addEventListener('click', function () { $('resetDlg').close(); });
+  $('resetConfirm').addEventListener('click', function () {
+    $('resetDlg').close();
+    if (retryHandle !== null) { window.clearInterval(retryHandle); retryHandle = null; }
+    store.clear();
+    state = freshState();
+    ['fullName', 'workEmail', 'candidateId'].forEach(function (f) { $(f).value = ''; });
+    setStatus('');
+    $('rawData').hidden = true; $('rawData').value = '';
+    renderStart();
+  });
+
+  function openDialog(id) {
+    var d = $(id);
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+
+  window.addEventListener('beforeunload', function (ev) {
+    if (state && (state.phase === 'test' || state.phase === 'review')) {
+      save();
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  });
+  document.addEventListener('visibilitychange', function () { if (state && state.phase !== 'start') save(); });
+
+  /* ---------- Boot ---------- */
+
+  function boot(carried) {
+    state = valid(store.read()) || valid(carried && carried.state) || freshState();
+    if ((state.phase === 'test' || state.phase === 'review') && Date.now() >= state.deadline) {
+      submit('time_expired');
+      return;
+    }
+    render(false);
+    if (state.phase === 'test' || state.phase === 'review') startTimer();
+    if (state.phase === 'done' && !state.sent) send();
+  }
+
+  var hot = window.claude && window.claude.hot;
+  if (hot && typeof hot.snapshot === 'function') hot.snapshot(function () { return { state: state }; });
+  if (hot && typeof hot.ready === 'function') hot.ready(boot); else boot((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
