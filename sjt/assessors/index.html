@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAL HR Director SJT: Assessor Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a single report column that reads top to bottom like a printed document: caveat, record, totals, domain bars, evidence. */
+:root {
+  color-scheme: light;
+  --magenta: #91195a;
+  --magenta-deep: #74134a;
+  --magenta-tint: #f8eff4;
+  --ink: #393c3c;
+  --ink-soft: #6a6d6d;
+  --grey: #999999;
+  --line: #dedcdd;
+  --track: #ecebeb;
+  --paper: #ffffff;
+  --gold: #f1bd19;
+  --font-display: "Myriad Pro", "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  border-top: 4px solid var(--magenta);
+}
+[hidden] { display: none !important; }
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; line-height: 1.2; padding-bottom: 10px; border-bottom: 2px solid var(--gold); }
+h2 { font-size: 21px; margin-bottom: 12px; }
+h3 { font-size: 17px; }
+p { margin: 0 0 10px; max-width: 78ch; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.soft { color: var(--ink-soft); }
+.small { font-size: 14px; }
+
+.notice { border: 1px solid var(--ink); border-inline-start: 6px solid var(--magenta); padding: 14px 18px; }
+.notice h2 { font-size: 17px; margin-bottom: 6px; }
+.notice ul { margin: 0; padding-inline-start: 20px; max-width: 90ch; }
+.notice li { margin: 2px 0; }
+
+.btn { border: 1px solid var(--ink); background: var(--paper); border-radius: 4px; padding: 9px 18px; font-weight: 600; cursor: pointer; min-height: 42px; }
+.btn:hover { background: #f4f3f3; }
+.btn.primary { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+.btn.primary:hover { background: var(--magenta-deep); }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.toolbar .grow { flex: 1 1 auto; }
+
+/* Upload */
+.drop { display: block; border: 2px dashed var(--grey); border-radius: 6px; padding: 36px 24px; text-align: center; cursor: pointer; }
+.drop.over, .drop:hover { border-color: var(--magenta); background: var(--magenta-tint); }
+.drop strong { display: block; font-size: 19px; font-family: var(--font-display); }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop:focus-within { outline: 3px solid var(--magenta); outline-offset: 2px; }
+.error { border-inline-start: 6px solid var(--ink); padding: 10px 14px; background: #f4f3f3; font-weight: 600; }
+details summary { cursor: pointer; font-weight: 600; }
+textarea { width: 100%; height: 150px; margin: 10px 0; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--paper); border: 1px solid var(--grey); border-radius: 4px; padding: 10px; }
+
+/* Record */
+.record { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 28px; margin: 0; border-top: 1px solid var(--line); }
+.record div { padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.record dt { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); }
+.record dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Overall */
+.overall { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-end; }
+.overall .fig { display: flex; flex-direction: column; }
+.overall .fig span { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); }
+.overall .fig b { font-family: var(--font-display); font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.overall .fig b small { font-size: 20px; font-weight: 600; color: var(--ink-soft); }
+.overall p { flex: 1 1 320px; margin: 0; }
+
+/* Domain bars */
+.domains { display: grid; grid-template-columns: minmax(170px, 260px) minmax(120px, 1fr) auto auto; column-gap: 18px; align-items: center; }
+.domains > .dname { font-weight: 600; padding-top: 12px; }
+.domains > .dname small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 13.5px; }
+.domains > .dbar { padding-top: 12px; }
+.domains > .dpts, .domains > .dpct { padding-top: 12px; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.domains > .dpct { font-weight: 700; min-width: 3.2em; }
+.domains > .ddist { grid-column: 2 / -1; font-size: 13.5px; color: var(--ink-soft); padding: 3px 0 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.domains > .dline { grid-column: 1 / 2; border-bottom: 1px solid var(--line); align-self: stretch; }
+.bar { position: relative; height: 18px; background: var(--track); background-image: linear-gradient(to right, transparent calc(100% - 1px), #fff calc(100% - 1px)); background-size: 25% 100%; }
+.bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--magenta); }
+.axis { grid-column: 2 / 3; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); padding-top: 4px; font-variant-numeric: tabular-nums; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.4; }
+th, td { text-align: start; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td.pts, th.pts { text-align: center; }
+td.pts { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.iid { font-weight: 700; white-space: nowrap; font-family: var(--font-display); }
+.meta { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+.lt { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ink); border-radius: 50%; font-weight: 700; font-size: 13px; margin-inline-end: 6px; font-family: var(--font-display); }
+.lt.sel { background: var(--ink); color: #fff; }
+tr.noresp td { background: #f6f5f5; }
+.tag { display: inline-block; border: 1px solid var(--ink); border-radius: 3px; padding: 0 6px; font-size: 12.5px; font-weight: 600; }
+.domhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin: 26px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--magenta); }
+.domhead span { font-variant-numeric: tabular-nums; font-weight: 600; }
+col.c-item { width: 30%; } col.c-sel { width: 23%; } col.c-pts { width: 6%; } col.c-best { width: 20%; } col.c-rat { width: 21%; }
+.checks { margin: 0; padding-inline-start: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 360px; margin: 0 0 14px; }
+.field label { font-weight: 600; }
+.field input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--grey); border-radius: 4px; padding: 10px 12px; }
+.linkbtn { border: 0; background: none; padding: 4px 0; text-decoration: underline; cursor: pointer; color: var(--ink-soft); font-size: 15px; }
+.listhead { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 12px; }
+.listhead h2 { margin: 0; flex: 1 1 auto; }
+#listTable td { vertical-align: middle; }
+#listTable .btn { min-height: 34px; padding: 5px 14px; white-space: nowrap; }
+footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
+
+@media (max-width: 720px) {
+  .domains { grid-template-columns: 1fr auto auto; }
+  .domains > .dname { grid-column: 1 / -1; }
+  .domains > .dbar { grid-column: 1 / 2; padding-top: 4px; }
+  .domains > .dpts, .domains > .dpct { padding-top: 4px; }
+  .domains > .ddist { grid-column: 1 / -1; }
+  .domains > .dline { display: none; }
+  .axis { grid-column: 1 / 2; }
+  table { min-width: 760px; }
+}
+
+@page { size: A4; margin: 14mm 12mm 16mm; }
+@media print {
+  body { font-size: 10pt; border-top: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { max-width: none; padding: 0; gap: 14pt; }
+  .no-print { display: none !important; }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 13pt; margin-bottom: 6pt; }
+  h3 { font-size: 11pt; }
+  .overall .fig b { font-size: 24pt; }
+  table { font-size: 8.3pt; min-width: 0; }
+  th, td { padding: 4pt 5pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .domhead { break-after: avoid; margin-top: 14pt; }
+  .notice, .record, .overall, .domains, .unanswered { break-inside: avoid; }
+  .tablewrap { overflow: visible; }
+  .meta, .domains > .ddist, .axis, .record dt, thead th { font-size: 7.5pt; }
+  td.pts { font-size: 10pt; }
+  .lt { width: 13pt; height: 13pt; font-size: 7.5pt; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+
+  <header>
+    <h1>SAL HR Director SJT: Assessor Report</h1>
+  </header>
+
+  <section class="notice" id="notice" aria-labelledby="noticeTitle">
+    <h2 id="noticeTitle">Read before using these results</h2>
+    <ul>
+      <li>The scoring keys are provisional. They are proposed keys that have not yet been reviewed or validated by SAL subject matter experts, and they have not been empirically validated.</li>
+      <li>No decision thresholds are set. This report contains no cut score, band or norm comparison.</li>
+      <li>These results are one input, to be considered alongside the other assessment center exercises.</li>
+      <li>Results are reported at domain level. Item rows are evidence for discussion and are not measures of individual sub-competencies.</li>
+    </ul>
+  </section>
+
+  <!-- Sign-in -->
+  <section id="viewLogin" class="no-print">
+    <h2>Assessor sign-in</h2>
+    <p>Sign in with the assessor account issued by HNI. The scoring key and the candidate submissions load only after sign-in.</p>
+    <form id="loginForm" novalidate>
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" spellcheck="false"></div>
+      <div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+      <p class="error" id="loginError" role="alert" hidden style="margin-bottom:14px"></p>
+      <button class="btn primary" type="submit" id="loginBtn">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Scoring key -->
+  <section id="viewKey" class="no-print" hidden>
+    <h2 id="keyTitle">Load the scoring key</h2>
+    <p id="keyNote">No scoring key is stored yet. Choose the key file supplied by HNI (sal-hr-sjt-key.json). It is stored in the HNI database and is readable by signed-in assessors only.</p>
+    <div class="toolbar">
+      <input type="file" id="keyInput" accept=".json,application/json" aria-label="Scoring key file">
+      <button class="btn" type="button" id="keyCancel" hidden>Cancel</button>
+    </div>
+    <p class="error" id="keyError" role="alert" hidden style="margin-top:14px"></p>
+  </section>
+
+  <!-- Submissions -->
+  <section id="viewList" class="no-print" hidden>
+    <div class="listhead">
+      <h2>Submissions <span class="soft num" id="listCount"></span></h2>
+      <span class="small soft" id="whoami"></span>
+      <button class="btn" type="button" id="refreshBtn">Refresh</button>
+      <button class="btn" type="button" id="signOutBtn">Sign out</button>
+    </div>
+    <p class="small soft">Every submission received from the Candidate Test, newest first. The list shows session facts only. Open a report to see results.</p>
+    <p class="error" id="listError" role="alert" hidden></p>
+    <p id="listEmpty" hidden>No submissions have been received yet.</p>
+    <div class="tablewrap">
+      <table id="listTable" hidden>
+        <thead><tr><th>Candidate</th><th>Work email</th><th>Candidate ID</th><th>Submitted</th><th>Answered</th><th>Time used</th><th>Submission</th><th><span class="soft">Report</span></th></tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:18px">
+      <button class="linkbtn" type="button" id="fileInstead">Score a response file instead</button>
+      &nbsp;·&nbsp;
+      <button class="linkbtn" type="button" id="replaceKey">Replace the scoring key</button>
+      <span class="small soft" id="keyInfo"></span>
+    </p>
+  </section>
+
+  <!-- Upload -->
+  <section id="viewLoad" class="no-print" hidden>
+    <h2>Score a response file</h2>
+    <p>Use this when a candidate could not send their responses and supplied the JSON copy instead. The file is read in this browser only.</p>
+    <label class="drop" id="drop" for="fileInput">
+      <input type="file" id="fileInput" accept=".json,application/json">
+      <strong>Choose a response file</strong>
+      <span class="soft">or drop it here. File name pattern: SAL-HR-SJT_reference_date.json</span>
+    </label>
+    <p class="error" id="loadError" role="alert" hidden style="margin-top:14px"></p>
+    <details style="margin-top:16px">
+      <summary>Paste response data instead</summary>
+      <textarea id="pasteBox" aria-label="Pasted response data" spellcheck="false"></textarea>
+      <button class="btn" type="button" id="pasteBtn">Load pasted data</button>
+    </details>
+    <p style="margin-top:16px"><button class="btn" type="button" id="loadBack">Back to submissions</button></p>
+  </section>
+
+  <!-- Report -->
+  <div id="viewReport" hidden style="display:flex;flex-direction:column;gap:28px">
+    <div class="toolbar no-print">
+      <button class="btn primary" type="button" id="printBtn" hidden>Print report</button>
+      <button class="btn primary" type="button" id="saveBtn" hidden>Download printable report</button>
+      <span class="small soft grow" id="toolNote" role="status"></span>
+      <button class="btn" type="button" id="anotherBtn">Back to submissions</button>
+    </div>
+
+    <section aria-labelledby="recTitle">
+      <h2 id="recTitle">Session record</h2>
+      <dl class="record" id="record"></dl>
+    </section>
+
+    <section aria-labelledby="ovTitle">
+      <h2 id="ovTitle">Overall raw score</h2>
+      <div class="overall" id="overall"></div>
+    </section>
+
+    <section aria-labelledby="domTitle">
+      <h2 id="domTitle">Domain profile</h2>
+      <p class="small soft">Domains are listed in workbook order and are not ranked. All bars share one scale, 0 to 100% of the domain maximum. Domain % = points earned ÷ domain maximum × 100.</p>
+      <div class="domains" id="domains"></div>
+    </section>
+
+    <section class="unanswered" aria-labelledby="unTitle">
+      <h2 id="unTitle">Unanswered items</h2>
+      <div id="unanswered"></div>
+    </section>
+
+    <section aria-labelledby="chkTitle" id="checksSection">
+      <h2 id="chkTitle">File checks</h2>
+      <ul class="checks" id="checks"></ul>
+    </section>
+
+    <section aria-labelledby="evTitle">
+      <h2 id="evTitle">Item evidence by domain</h2>
+      <p class="small soft">Each row states the response the candidate selected, the points the provisional key assigns to it, the response the key rates most effective, and the key's rationale for the selected response. Scale: 3 most effective, 2 reasonable but incomplete, 1 weak or reactive, 0 least effective. No negative marking. Position is the order in which the item was presented to this candidate.</p>
+      <div id="evidence"></div>
+    </section>
+
+    <footer id="foot"></footer>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SB_URL = 'https://qrfeedpxrzkqlawvlzfe.supabase.co';
+  var SB_KEY = 'sb_publishable_7sYZ_OJwLr2o98uE-IRmHg_gxu26R1e';
+  var KEY = null;
+  var keyUpdated = null;
+  var session = null;
+  var LETTERS = ['A', 'B', 'C', 'D'];
+  var SCHEMA = 'sal-hr-sjt-response/1';
+  var byRef = {};
+  function setKey(k, updated) {
+    KEY = k; keyUpdated = updated || null; byRef = {};
+    KEY.items.forEach(function (it) { byRef[it.ref] = it; });
+  }
+  function validKey(k) {
+    return !!k && k.schema === 'sal-hr-sjt-key/1' && Array.isArray(k.domains) && Array.isArray(k.items) && k.items.length > 0 &&
+      k.items.every(function (it) {
+        return it && it.id && it.ref && it.d && LETTERS.indexOf(it.best) !== -1 && Array.isArray(it.pts) && it.pts.length === 4 &&
+          Array.isArray(it.rat) && it.rat.length === 4 && Array.isArray(it.o) && it.o.length === 4 && typeof it.s === 'string';
+      });
+  }
+  var VIEWS = ['viewLogin', 'viewKey', 'viewList', 'viewLoad', 'viewReport'];
+  function showView(id) {
+    VIEWS.forEach(function (v) { document.getElementById(v).hidden = v !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function stamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return 'Not recorded';
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function dur(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+  }
+  function pct(points, max) { return max > 0 ? Math.round(points / max * 100) : 0; }
+
+  /* ---------- Scoring: pure function of the response file and the key ---------- */
+
+  function score(file) {
+    var checks = [];
+    if (!file || typeof file !== 'object' || file.schema !== SCHEMA || !Array.isArray(file.responses)) {
+      throw new Error('This is not a response file from the SAL HR Director SJT Candidate Test. Load the JSON file saved at the end of the test.');
+    }
+    var seen = {}, unknown = 0, duplicate = 0, invalid = 0;
+    file.responses.forEach(function (r) {
+      if (!r || typeof r !== 'object') { unknown++; return; }
+      if (!byRef[r.itemId]) { unknown++; return; }
+      if (seen[r.itemId]) { duplicate++; return; }
+      seen[r.itemId] = r;
+    });
+
+    var rows = [], total = 0, answered = 0, flagged = 0, missing = 0;
+    var domains = KEY.domains.map(function (d) {
+      return { code: d.code, name: d.name, items: 0, max: 0, points: 0, dist: [0, 0, 0, 0], none: 0, rows: [] };
+    });
+    var domByCode = {};
+    domains.forEach(function (d) { domByCode[d.code] = d; });
+
+    KEY.items.forEach(function (it) {
+      var r = seen[it.ref] || null;
+      var sel = r ? r.selected : null;
+      var idx = LETTERS.indexOf(sel);
+      if (r && sel !== null && sel !== undefined && idx === -1) { invalid++; }
+      if (!r) missing++;
+      var has = idx !== -1;
+      var points = has ? it.pts[idx] : 0;
+      var row = {
+        item: it, selected: has ? sel : null, selIdx: idx, points: points, answered: has,
+        inFile: !!r, flagged: !!(r && r.flagged), position: r && r.position ? r.position : null,
+        time: r && typeof r.timeSeconds === 'number' ? r.timeSeconds : null
+      };
+      var d = domByCode[it.d];
+      d.items++; d.max += Math.max.apply(null, it.pts); d.points += points; d.rows.push(row);
+      if (has) { d.dist[points]++; answered++; } else { d.none++; }
+      if (row.flagged) flagged++;
+      total += points;
+      rows.push(row);
+    });
+
+    var max = domains.reduce(function (a, d) { return a + d.max; }, 0);
+    var matched = KEY.items.length - missing;
+    checks.push(matched + ' of ' + KEY.items.length + ' item records in the file matched the key.');
+    if (missing) checks.push(missing + ' item' + (missing === 1 ? ' has' : 's have') + ' no record in the file. Scored 0 and listed as unanswered.');
+    if (invalid) checks.push(invalid + ' record' + (invalid === 1 ? ' has' : 's have') + ' a selected value other than A, B, C or D. Scored 0 and listed as unanswered.');
+    if (duplicate) checks.push(duplicate + ' duplicate record' + (duplicate === 1 ? ' was' : 's were') + ' ignored. The first record for each item was used.');
+    if (unknown) checks.push(unknown + ' record' + (unknown === 1 ? ' does' : 's do') + ' not match any item in the key and ' + (unknown === 1 ? 'was' : 'were') + ' ignored.');
+    if (typeof file.itemCount === 'number' && file.itemCount !== KEY.items.length) checks.push('The file states ' + file.itemCount + ' items. The key holds ' + KEY.items.length + '.');
+    if (typeof file.answeredCount === 'number' && file.answeredCount !== answered) checks.push('The file states ' + file.answeredCount + ' answered items. ' + answered + ' valid responses were found.');
+
+    return { file: file, rows: rows, domains: domains, total: total, max: max, answered: answered, flagged: flagged,
+      count: KEY.items.length, checks: checks, anomalies: missing + invalid + duplicate + unknown };
+  }
+  window.__sjtScore = score;
+
+  /* ---------- Rendering ---------- */
+
+  function recordRow(dl, label, value) {
+    var d = el('div');
+    d.appendChild(el('dt', null, label));
+    d.appendChild(el('dd', null, value));
+    dl.appendChild(d);
+  }
+
+  function letterCell(letter, text, selected) {
+    var td = el('td');
+    td.appendChild(el('span', 'lt' + (selected ? ' sel' : ''), letter));
+    td.appendChild(document.createTextNode(text));
+    return td;
+  }
+
+  function render(res, sourceName) {
+    var f = res.file;
+
+    var rec = $('record'); rec.textContent = '';
+    recordRow(rec, 'Candidate', f.fullName ? String(f.fullName) : 'Not recorded');
+    recordRow(rec, 'Work email', f.workEmail ? String(f.workEmail) : 'Not recorded');
+    recordRow(rec, 'Candidate ID', f.candidateId ? String(f.candidateId) : 'Not issued');
+    recordRow(rec, 'Started', stamp(f.startedAt));
+    recordRow(rec, 'Submitted', stamp(f.submittedAt));
+    recordRow(rec, 'Time used', dur(f.elapsedSeconds) + ' of ' + (f.timeLimitMinutes || 75) + ' minutes allowed');
+    recordRow(rec, 'Submission', f.submissionType === 'time_expired' ? 'Automatic, time limit reached' : 'By the candidate');
+    recordRow(rec, 'Items answered', res.answered + ' of ' + res.count);
+    recordRow(rec, 'Items flagged by candidate', String(res.flagged));
+    recordRow(rec, 'Source', sourceName || 'Pasted data');
+
+    var ov = $('overall'); ov.textContent = '';
+    var f1 = el('div', 'fig'); f1.appendChild(el('span', null, 'Points'));
+    var b1 = el('b', null, String(res.total)); b1.appendChild(el('small', null, ' of ' + res.max)); f1.appendChild(b1);
+    var f2 = el('div', 'fig'); f2.appendChild(el('span', null, 'Percentage'));
+    f2.appendChild(el('b', null, pct(res.total, res.max) + '%'));
+    ov.appendChild(f1); ov.appendChild(f2);
+    ov.appendChild(el('p', 'small soft', 'Sum of item points across all ' + res.count + ' items, each with equal weight. Overall % = total points ÷ ' + res.max + ' × 100, rounded to a whole number. Unanswered items are included and score 0.'));
+
+    var dm = $('domains'); dm.textContent = '';
+    res.domains.forEach(function (d) {
+      var name = el('div', 'dname', d.name);
+      name.appendChild(el('small', null, d.items + ' items'));
+      var bar = el('div', 'dbar');
+      var track = el('div', 'bar'); var fill = el('i');
+      fill.style.width = (d.max ? d.points / d.max * 100 : 0) + '%';
+      track.appendChild(fill);
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', d.name + ': ' + d.points + ' of ' + d.max + ' points, ' + pct(d.points, d.max) + '%');
+      bar.appendChild(track);
+      dm.appendChild(name); dm.appendChild(bar);
+      dm.appendChild(el('div', 'dpts', d.points + ' of ' + d.max));
+      dm.appendChild(el('div', 'dpct', pct(d.points, d.max) + '%'));
+      dm.appendChild(el('div', 'dline'));
+      dm.appendChild(el('div', 'ddist', 'Responses by points: 3 pts × ' + d.dist[3] + ', 2 pts × ' + d.dist[2] + ', 1 pt × ' + d.dist[1] + ', 0 pts × ' + d.dist[0] + ', no response × ' + d.none));
+    });
+    dm.appendChild(el('div'));
+    var axis = el('div', 'axis');
+    ['0%', '25%', '50%', '75%', '100%'].forEach(function (t) { axis.appendChild(el('span', null, t)); });
+    dm.appendChild(axis);
+
+    var un = $('unanswered'); un.textContent = '';
+    var blanks = res.rows.filter(function (r) { return !r.answered; });
+    $('unTitle').textContent = 'Unanswered items (' + blanks.length + ')';
+    if (!blanks.length) {
+      un.appendChild(el('p', null, 'None. All ' + res.count + ' items have a response.'));
+    } else {
+      un.appendChild(el('p', 'small soft', 'Each item below scores 0 and is included in every total in this report. The assessment guide states that unanswered items should be flagged and resolved under approved rules.'));
+      var wrap = el('div', 'tablewrap'); var t = el('table'); var th = el('thead'); var hr = el('tr');
+      ['Item', 'Domain', 'Scenario'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      th.appendChild(hr); t.appendChild(th);
+      var tb = el('tbody');
+      blanks.forEach(function (r) {
+        var tr = el('tr');
+        var c = el('td'); c.appendChild(el('span', 'iid', r.item.id));
+        if (!r.inFile) c.appendChild(el('span', 'meta', 'No record in file'));
+        tr.appendChild(c);
+        tr.appendChild(el('td', null, domainName(r.item.d)));
+        tr.appendChild(el('td', null, r.item.s));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); un.appendChild(wrap);
+    }
+
+    var ck = $('checks'); ck.textContent = '';
+    res.checks.forEach(function (c) { ck.appendChild(el('li', null, c)); });
+
+    var ev = $('evidence'); ev.textContent = '';
+    res.domains.forEach(function (d) {
+      var head = el('div', 'domhead');
+      head.appendChild(el('h3', null, d.name));
+      head.appendChild(el('span', null, d.points + ' of ' + d.max + ' points (' + pct(d.points, d.max) + '%)'));
+      ev.appendChild(head);
+      var wrap = el('div', 'tablewrap'); var t = el('table');
+      var cg = el('colgroup');
+      ['c-item', 'c-sel', 'c-pts', 'c-best', 'c-rat'].forEach(function (c) { cg.appendChild(el('col', c)); });
+      t.appendChild(cg);
+      var th = el('thead'); var hr = el('tr');
+      [['Item and scenario', ''], ['Selected response', ''], ['Points', 'pts'], ['Best response per key', ''], ['Key rationale for selected response', '']].forEach(function (h) {
+        hr.appendChild(el('th', h[1], h[0]));
+      });
+      th.appendChild(hr); t.appendChild(th);
+      var tb = el('tbody');
+      d.rows.forEach(function (r) {
+        var it = r.item;
+        var tr = el('tr', r.answered ? '' : 'noresp');
+        var c1 = el('td');
+        c1.appendChild(el('span', 'iid', it.id));
+        c1.appendChild(document.createTextNode(' ' + it.s));
+        var bits = [];
+        if (r.position) bits.push('Position ' + r.position);
+        if (r.time !== null) bits.push('Time on item ' + dur(r.time));
+        if (r.flagged) bits.push('Flagged by candidate');
+        if (bits.length) c1.appendChild(el('span', 'meta', bits.join(' · ')));
+        tr.appendChild(c1);
+        if (r.answered) {
+          tr.appendChild(letterCell(r.selected, it.o[r.selIdx], true));
+        } else {
+          var c2 = el('td'); c2.appendChild(el('span', 'tag', 'No response')); tr.appendChild(c2);
+        }
+        tr.appendChild(el('td', 'pts', String(r.points)));
+        var bi = LETTERS.indexOf(it.best);
+        tr.appendChild(letterCell(it.best, it.o[bi], false));
+        tr.appendChild(el('td', null, r.answered ? it.rat[r.selIdx] : 'Not applicable. No response was selected.'));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); ev.appendChild(wrap);
+    });
+
+    $('foot').textContent = 'Report generated ' + stamp(new Date().toISOString()) + ' from ' + (sourceName || 'pasted data') + '. Key: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '. Provisional keys, not validated. Prepared by HNI for assessor use only. Do not share with candidates.';
+
+    $('toolNote').textContent = '';
+    showView('viewReport');
+  }
+
+  function domainName(code) {
+    for (var i = 0; i < KEY.domains.length; i++) if (KEY.domains[i].code === code) return KEY.domains[i].name;
+    return code;
+  }
+
+  /* ---------- Loading ---------- */
+
+  function fail(msg) { var e = $('loadError'); e.textContent = msg; e.hidden = false; }
+
+  function loadText(text, name) {
+    var data;
+    try { data = JSON.parse(text); }
+    catch (e) { fail('The file could not be read as JSON. Load the unedited .json file saved at the end of the Candidate Test.'); return; }
+    var res;
+    try { res = score(data); }
+    catch (e) { fail(e.message); return; }
+    $('loadError').hidden = true;
+    render(res, name);
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { loadText(String(reader.result), file.name); };
+    reader.onerror = function () { fail('The file could not be opened. Check that it is still available and try again.'); };
+    reader.readAsText(file);
+  }
+
+  $('fileInput').addEventListener('change', function () { loadFile(this.files && this.files[0]); this.value = ''; });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (t) {
+    drop.addEventListener(t, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    drop.addEventListener(t, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (ev) { loadFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]); });
+  $('pasteBtn').addEventListener('click', function () {
+    var text = $('pasteBox').value.trim();
+    if (!text) { fail('Paste the response data first.'); return; }
+    loadText(text, '');
+  });
+  $('anotherBtn').addEventListener('click', function () { $('pasteBox').value = ''; showView('viewList'); });
+  $('loadBack').addEventListener('click', function () { showView('viewList'); });
+  $('fileInstead').addEventListener('click', function () { $('loadError').hidden = true; showView('viewLoad'); });
+
+  /* ---------- Sign-in, key and submissions ---------- */
+
+  var SESSION_KEY = 'sal-hr-sjt.assessor.session';
+  function remember(s) { try { if (s) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); else window.sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* storage unavailable */ } }
+  function recall() { try { var r = window.sessionStorage.getItem(SESSION_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+
+  function api(path, options) {
+    options = options || {};
+    var headers = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+    if (session && session.token) headers['Authorization'] = 'Bearer ' + session.token;
+    return window.fetch(SB_URL + path, { method: options.method || 'GET', headers: headers, body: options.body ? JSON.stringify(options.body) : undefined })
+      .then(function (res) {
+        if (res.status === 401) { var e = new Error('expired'); e.expired = true; throw e; }
+        if (!res.ok) throw new Error('request failed (' + res.status + ')');
+        return res.status === 204 ? null : res.text().then(function (x) { return x ? JSON.parse(x) : null; });
+      });
+  }
+
+  function signOut(message) {
+    session = null; remember(null); KEY = null; byRef = {};
+    $('loginPass').value = '';
+    var e = $('loginError');
+    e.textContent = message || ''; e.hidden = !message;
+    $('listBody').textContent = '';
+    showView('viewLogin');
+  }
+  function onError(err, where) {
+    if (err && err.expired) { signOut('Your session has ended. Sign in again.'); return; }
+    var e = $(where); e.textContent = 'The request could not be completed. Check the connection and try again.'; e.hidden = false;
+  }
+
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('loginEmail').value.trim(), pass = $('loginPass').value;
+    var e = $('loginError');
+    if (!email || !pass) { e.textContent = 'Enter your email and password.'; e.hidden = false; return; }
+    e.hidden = true;
+    $('loginBtn').disabled = true;
+    window.fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        $('loginBtn').disabled = false;
+        $('loginPass').value = '';
+        if (!r.ok || !r.j || !r.j.access_token) { e.textContent = 'The email or password was not recognised.'; e.hidden = false; return; }
+        session = { token: r.j.access_token, email: email };
+        remember(session);
+        enter();
+      }, function () {
+        $('loginBtn').disabled = false;
+        e.textContent = 'Sign-in could not be completed. Check the connection and try again.'; e.hidden = false;
+      });
+  });
+
+  function enter() {
+    api('/rest/v1/sjt_assessors?select=user_id').then(function (rows) {
+      if (!rows || !rows.length) { signOut('This account is not authorised as an assessor. Contact HNI to be added.'); return null; }
+      return api('/rest/v1/sjt_key?select=data,updated_at&id=eq.1').then(function (k) {
+        if (!k || !k.length || !validKey(k[0].data)) { askKey(false); return; }
+        setKey(k[0].data, k[0].updated_at);
+        loadList();
+      });
+    }).catch(function (err) { if (err && err.expired) signOut('Your session has ended. Sign in again.'); else signOut('The assessor area could not be loaded. Check the connection and sign in again.'); });
+  }
+
+  function askKey(replacing) {
+    $('keyTitle').textContent = replacing ? 'Replace the scoring key' : 'Load the scoring key';
+    $('keyNote').textContent = replacing
+      ? 'Choose the revised key file. It replaces the stored key for every assessor. Reports opened afterwards are scored with the new key.'
+      : 'No scoring key is stored yet. Choose the key file supplied by HNI (sal-hr-sjt-key.json). It is stored in the HNI database and is readable by signed-in assessors only.';
+    $('keyCancel').hidden = !replacing;
+    $('keyError').hidden = true;
+    $('keyInput').value = '';
+    showView('viewKey');
+  }
+  $('replaceKey').addEventListener('click', function () { askKey(true); });
+  $('keyCancel').addEventListener('click', function () { showView('viewList'); });
+  $('keyInput').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var e = $('keyError');
+    var reader = new FileReader();
+    reader.onload = function () {
+      var k;
+      try { k = JSON.parse(String(reader.result)); } catch (x) { k = null; }
+      if (!validKey(k)) { e.textContent = 'This is not a valid scoring key file. Choose sal-hr-sjt-key.json as supplied by HNI.'; e.hidden = false; return; }
+      api('/rest/v1/rpc/sjt_set_key', { method: 'POST', body: { p: k } }).then(function () {
+        setKey(k, new Date().toISOString());
+        loadList();
+      }).catch(function (err) { onError(err, 'keyError'); });
+    };
+    reader.readAsText(file);
+  });
+
+  function loadList() {
+    showView('viewList');
+    $('whoami').textContent = session ? 'Signed in as ' + session.email : '';
+    $('keyInfo').textContent = KEY ? ' Key in use: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '.' : '';
+    $('listError').hidden = true;
+    api('/rest/v1/sjt_submissions?select=id,full_name,work_email,candidate_id,submitted_at,received_at,submission_type,answered_count,elapsed_seconds&order=received_at.desc')
+      .then(function (rows) {
+        rows = rows || [];
+        var body = $('listBody'); body.textContent = '';
+        $('listCount').textContent = '(' + rows.length + ')';
+        $('listEmpty').hidden = rows.length > 0;
+        $('listTable').hidden = rows.length === 0;
+        rows.forEach(function (r) {
+          var tr = el('tr');
+          tr.appendChild(el('td', null, r.full_name));
+          tr.appendChild(el('td', null, r.work_email));
+          tr.appendChild(el('td', null, r.candidate_id || 'Not issued'));
+          tr.appendChild(el('td', 'num', stamp(r.submitted_at || r.received_at)));
+          tr.appendChild(el('td', 'num', (r.answered_count === null ? '' : r.answered_count + ' of ' + KEY.items.length)));
+          tr.appendChild(el('td', 'num', dur(r.elapsed_seconds)));
+          tr.appendChild(el('td', null, r.submission_type === 'time_expired' ? 'Automatic, time limit' : 'By the candidate'));
+          var td = el('td'); var b = el('button', 'btn', 'Open report'); b.type = 'button';
+          b.addEventListener('click', function () { openReport(r); });
+          td.appendChild(b); tr.appendChild(td);
+          body.appendChild(tr);
+        });
+      }).catch(function (err) { onError(err, 'listError'); });
+  }
+  $('refreshBtn').addEventListener('click', loadList);
+  $('signOutBtn').addEventListener('click', function () { signOut(''); });
+
+  function openReport(row) {
+    api('/rest/v1/sjt_submissions?select=payload&id=eq.' + encodeURIComponent(row.id)).then(function (rows) {
+      if (!rows || !rows.length) throw new Error('missing');
+      render(score(rows[0].payload), 'submission received ' + stamp(row.received_at));
+    }).catch(function (err) { onError(err, 'listError'); });
+  }
+
+  session = recall();
+  if (session && session.token) enter(); else showView('viewLogin');
+
+  /* ---------- Print or save ---------- */
+
+  var framed = true;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (!framed) {
+    $('printBtn').hidden = false;
+    $('printBtn').addEventListener('click', function () { window.print(); });
+  } else if (window.claude && typeof window.claude.use === 'function') {
+    try {
+      window.claude.use('downloads').then(function (downloads) {
+        if (!downloads) return;
+        $('saveBtn').hidden = false;
+        $('saveBtn').addEventListener('click', function () {
+          var copy = $('page').cloneNode(true);
+          Array.prototype.forEach.call(copy.querySelectorAll('.no-print, script'), function (n) { n.remove(); });
+          var id = (($('record').querySelector('dd') || {}).textContent || 'candidate').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'candidate';
+          var html = '<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>SAL HR Director SJT: Assessor Report</title>' +
+            '<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">' +
+            '<style>' + document.querySelector('style').textContent + '</style></head><body>' + copy.outerHTML + '</body></html>';
+          downloads.save({ filename: 'SAL-HR-SJT_Assessor-Report_' + id + '.html', data: html }).then(function () {
+            $('toolNote').textContent = 'Report file saved. Open it in a browser and print to A4.';
+          }, function () {
+            $('toolNote').textContent = 'The report file was not saved. Select Download printable report to try again.';
+          });
+        });
+      }, function () { /* downloads unavailable */ });
+    } catch (e) { /* downloads unavailable */ }
+  }
+})();
+</script>
+</body>
+</html>
