@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAL HR Director SJT: Candidate Information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a short briefing sheet. Title and the three facts first, numbered steps in session order, one action at the end. */
+:root {
+  color-scheme: light;
+  --magenta: #91195a;
+  --magenta-deep: #74134a;
+  --ink: #393c3c;
+  --ink-soft: #6a6d6d;
+  --grey: #999999;
+  --line: #dedcdd;
+  --paper: #ffffff;
+  --gold: #f1bd19;
+  --font-display: "Myriad Pro", "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  border-top: 4px solid var(--magenta);
+}
+.page { max-width: 820px; margin: 0 auto; padding: 44px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+.eyebrow { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin: 0 0 10px; }
+h1 { font-size: 38px; line-height: 1.15; padding-bottom: 16px; border-bottom: 2px solid var(--gold); }
+h2 { font-size: 22px; margin-bottom: 12px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 28px; margin: 0; border-top: 1px solid var(--line); }
+.facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.facts dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; }
+
+.instruction { border-inline-start: 4px solid var(--magenta); padding: 4px 0 4px 18px; font-size: 19px; margin: 0; max-width: 68ch; }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; border-top: 1px solid var(--line); }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.steps li::before {
+  content: counter(step);
+  width: 32px; height: 32px;
+  border: 1px solid var(--ink); border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; line-height: 1;
+}
+.steps strong { display: block; }
+.steps span { color: var(--ink); }
+
+.plain { margin: 0; padding-inline-start: 20px; max-width: 68ch; }
+.plain li { margin: 6px 0; }
+
+.start { border: 1px solid var(--ink); border-inline-start: 6px solid var(--magenta); padding: 22px 24px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.start p { margin: 0; flex: 1 1 300px; }
+.btn {
+  display: inline-block;
+  background: var(--magenta); color: #fff;
+  border: 1px solid var(--magenta); border-radius: 4px;
+  padding: 13px 28px; font-weight: 700; font-size: 18px; text-decoration: none;
+}
+.btn:hover { background: var(--magenta-deep); border-color: var(--magenta-deep); }
+footer { font-size: 14px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 29px; }
+  .page { padding: 28px 16px 48px; gap: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">Candidate information</p>
+    <h1>SAL HR Director Situational Judgement Test</h1>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Items</dt><dd>53</dd></div>
+    <div><dt>Time limit</dt><dd>75 minutes</dd></div>
+    <div><dt>Responses per item</dt><dd>4, A to D</dd></div>
+  </dl>
+
+  <section aria-labelledby="t-instr">
+    <h2 id="t-instr">Instruction</h2>
+    <p class="instruction">For each fictional scenario, select the single most effective response (A–D). Assume you are an HR director with responsibility to advise and coordinate within normal governance.</p>
+  </section>
+
+  <section aria-labelledby="t-ready">
+    <h2 id="t-ready">Have ready</h2>
+    <ul class="plain">
+      <li>Your full name and work email address.</li>
+      <li>Your candidate ID, if the proctor issued one.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-steps">
+    <h2 id="t-steps">What happens</h2>
+    <ol class="steps">
+      <li><span><strong>Enter your details.</strong> The test opens on a start screen. Enter your full name, work email and candidate ID.</span></li>
+      <li><span><strong>Begin the test.</strong> The timer starts when you select Begin test. It does not pause.</span></li>
+      <li><span><strong>Respond to each item.</strong> One item is shown per screen, in a random order. You may move backward and forward, and flag any item to return to it.</span></li>
+      <li><span><strong>Review.</strong> A review screen shows which items are answered, unanswered and flagged. You may return to any item from it.</span></li>
+      <li><span><strong>Submit.</strong> You are asked to confirm before submission. After submission no response can be changed.</span></li>
+      <li><span><strong>Wait for confirmation.</strong> Your responses are sent to HNI when you submit. Keep the window open until the final screen confirms that they were received.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-cond">
+    <h2 id="t-cond">Conditions</h2>
+    <ul class="plain">
+      <li>A warning is shown when 15 minutes remain. The test is submitted automatically when the time ends.</li>
+      <li>Your responses are saved on the device as you work. If the page is refreshed, the test resumes where you left it and the timer continues.</li>
+      <li>Use one browser window. Do not open the test on a second device.</li>
+      <li>You need an internet connection when you submit. Raise any technical problem with the proctor or your HNI contact immediately.</li>
+    </ul>
+  </section>
+
+  <section class="start" aria-label="Open the test">
+    <p>Open the test when you are ready to complete it in one sitting. The timer does not start until you select Begin test on the next screen.</p>
+    <a class="btn" href="test/index.html">Open the test</a>
+  </section>
+
+  <footer>Administered by HNI (Human Network International). All scenarios are fictional.</footer>
+
+</div>
+</body>
+</html>
