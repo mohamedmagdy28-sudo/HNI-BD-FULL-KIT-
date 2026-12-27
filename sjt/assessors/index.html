@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>SAL HR Director SJT: Assessor Report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,36 +175,18 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     </ul>
   </section>
 
-  <!-- Sign-in -->
+  <!-- Loading and connection errors -->
   <section id="viewLogin" class="no-print">
-    <h2>Assessor sign-in</h2>
-    <p>Sign in with the assessor account issued by HNI. The scoring key and the candidate submissions load only after sign-in.</p>
-    <form id="loginForm" novalidate>
-      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" spellcheck="false"></div>
-      <div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
-      <p class="error" id="loginError" role="alert" hidden style="margin-bottom:14px"></p>
-      <button class="btn primary" type="submit" id="loginBtn">Sign in</button>
-    </form>
-  </section>
-
-  <!-- Scoring key -->
-  <section id="viewKey" class="no-print" hidden>
-    <h2 id="keyTitle">Load the scoring key</h2>
-    <p id="keyNote">No scoring key is stored yet. Choose the key file supplied by HNI (sal-hr-sjt-key.json). It is stored in the HNI database and is readable by signed-in assessors only.</p>
-    <div class="toolbar">
-      <input type="file" id="keyInput" accept=".json,application/json" aria-label="Scoring key file">
-      <button class="btn" type="button" id="keyCancel" hidden>Cancel</button>
-    </div>
-    <p class="error" id="keyError" role="alert" hidden style="margin-top:14px"></p>
+    <h2>Assessor area</h2>
+    <p class="error" id="loginError" role="status" style="margin-bottom:14px">Loading.</p>
+    <button class="btn primary" type="button" id="loginBtn" hidden>Try again</button>
   </section>
 
   <!-- Submissions -->
   <section id="viewList" class="no-print" hidden>
     <div class="listhead">
       <h2>Submissions <span class="soft num" id="listCount"></span></h2>
-      <span class="small soft" id="whoami"></span>
       <button class="btn" type="button" id="refreshBtn">Refresh</button>
-      <button class="btn" type="button" id="signOutBtn">Sign out</button>
     </div>
     <p class="small soft">Every submission received from the Candidate Test, newest first. The list shows session facts only. Open a report to see results.</p>
     <p class="error" id="listError" role="alert" hidden></p>
@@ -217,7 +200,6 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     <p style="margin-top:18px">
       <button class="linkbtn" type="button" id="fileInstead">Score a response file instead</button>
       &nbsp;·&nbsp;
-      <button class="linkbtn" type="button" id="replaceKey">Replace the scoring key</button>
       <span class="small soft" id="keyInfo"></span>
     </p>
   </section>
@@ -294,7 +276,6 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   var SB_KEY = 'sb_publishable_7sYZ_OJwLr2o98uE-IRmHg_gxu26R1e';
   var KEY = null;
   var keyUpdated = null;
-  var session = null;
   var LETTERS = ['A', 'B', 'C', 'D'];
   var SCHEMA = 'sal-hr-sjt-response/1';
   var byRef = {};
@@ -309,7 +290,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
           Array.isArray(it.rat) && it.rat.length === 4 && Array.isArray(it.o) && it.o.length === 4 && typeof it.s === 'string';
       });
   }
-  var VIEWS = ['viewLogin', 'viewKey', 'viewList', 'viewLoad', 'viewReport'];
+  var VIEWS = ['viewLogin', 'viewList', 'viewLoad', 'viewReport'];
   function showView(id) {
     VIEWS.forEach(function (v) { document.getElementById(v).hidden = v !== id; });
     window.scrollTo(0, 0);
@@ -574,104 +555,37 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   $('loadBack').addEventListener('click', function () { showView('viewList'); });
   $('fileInstead').addEventListener('click', function () { $('loadError').hidden = true; showView('viewLoad'); });
 
-  /* ---------- Sign-in, key and submissions ---------- */
+  /* ---------- Key and submissions ---------- */
 
-  var SESSION_KEY = 'sal-hr-sjt.assessor.session';
-  function remember(s) { try { if (s) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); else window.sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* storage unavailable */ } }
-  function recall() { try { var r = window.sessionStorage.getItem(SESSION_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
-
-  function api(path, options) {
-    options = options || {};
-    var headers = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
-    if (session && session.token) headers['Authorization'] = 'Bearer ' + session.token;
-    return window.fetch(SB_URL + path, { method: options.method || 'GET', headers: headers, body: options.body ? JSON.stringify(options.body) : undefined })
+  function api(path) {
+    return window.fetch(SB_URL + path, { method: 'GET', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' } })
       .then(function (res) {
-        if (res.status === 401) { var e = new Error('expired'); e.expired = true; throw e; }
         if (!res.ok) throw new Error('request failed (' + res.status + ')');
-        return res.status === 204 ? null : res.text().then(function (x) { return x ? JSON.parse(x) : null; });
+        return res.text().then(function (x) { return x ? JSON.parse(x) : null; });
       });
   }
-
-  function signOut(message) {
-    session = null; remember(null); KEY = null; byRef = {};
-    $('loginPass').value = '';
-    var e = $('loginError');
-    e.textContent = message || ''; e.hidden = !message;
-    $('listBody').textContent = '';
+  function stop(message) {
+    var e = $('loginError'); e.textContent = message; e.hidden = false; $('loginBtn').hidden = false;
     showView('viewLogin');
   }
   function onError(err, where) {
-    if (err && err.expired) { signOut('Your session has ended. Sign in again.'); return; }
     var e = $(where); e.textContent = 'The request could not be completed. Check the connection and try again.'; e.hidden = false;
   }
 
-  $('loginForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var email = $('loginEmail').value.trim(), pass = $('loginPass').value;
-    var e = $('loginError');
-    if (!email || !pass) { e.textContent = 'Enter your email and password.'; e.hidden = false; return; }
-    e.hidden = true;
-    $('loginBtn').disabled = true;
-    window.fetch(SB_URL + '/auth/v1/token?grant_type=password', {
-      method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: pass })
-    }).then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
-      .then(function (r) {
-        $('loginBtn').disabled = false;
-        $('loginPass').value = '';
-        if (!r.ok || !r.j || !r.j.access_token) { e.textContent = 'The email or password was not recognised.'; e.hidden = false; return; }
-        session = { token: r.j.access_token, email: email };
-        remember(session);
-        enter();
-      }, function () {
-        $('loginBtn').disabled = false;
-        e.textContent = 'Sign-in could not be completed. Check the connection and try again.'; e.hidden = false;
-      });
-  });
-
   function enter() {
-    api('/rest/v1/sjt_assessors?select=user_id').then(function (rows) {
-      if (!rows || !rows.length) { signOut('This account is not authorised as an assessor. Contact HNI to be added.'); return null; }
-      return api('/rest/v1/sjt_key?select=data,updated_at&id=eq.1').then(function (k) {
-        if (!k || !k.length || !validKey(k[0].data)) { askKey(false); return; }
-        setKey(k[0].data, k[0].updated_at);
-        loadList();
-      });
-    }).catch(function (err) { if (err && err.expired) signOut('Your session has ended. Sign in again.'); else signOut('The assessor area could not be loaded. Check the connection and sign in again.'); });
+    var e = $('loginError'); e.textContent = 'Loading.'; e.hidden = false; $('loginBtn').hidden = true;
+    showView('viewLogin');
+    api('/rest/v1/sjt_key?select=data,updated_at&id=eq.1').then(function (k) {
+      if (!k || !k.length || !validKey(k[0].data)) { stop('No scoring key is stored. Contact HNI.'); return; }
+      setKey(k[0].data, k[0].updated_at);
+      loadList();
+    }).catch(function () { stop('The assessor area could not be loaded. Check the connection and try again.'); });
   }
+  $('loginBtn').addEventListener('click', enter);
 
-  function askKey(replacing) {
-    $('keyTitle').textContent = replacing ? 'Replace the scoring key' : 'Load the scoring key';
-    $('keyNote').textContent = replacing
-      ? 'Choose the revised key file. It replaces the stored key for every assessor. Reports opened afterwards are scored with the new key.'
-      : 'No scoring key is stored yet. Choose the key file supplied by HNI (sal-hr-sjt-key.json). It is stored in the HNI database and is readable by signed-in assessors only.';
-    $('keyCancel').hidden = !replacing;
-    $('keyError').hidden = true;
-    $('keyInput').value = '';
-    showView('viewKey');
-  }
-  $('replaceKey').addEventListener('click', function () { askKey(true); });
-  $('keyCancel').addEventListener('click', function () { showView('viewList'); });
-  $('keyInput').addEventListener('change', function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
-    var e = $('keyError');
-    var reader = new FileReader();
-    reader.onload = function () {
-      var k;
-      try { k = JSON.parse(String(reader.result)); } catch (x) { k = null; }
-      if (!validKey(k)) { e.textContent = 'This is not a valid scoring key file. Choose sal-hr-sjt-key.json as supplied by HNI.'; e.hidden = false; return; }
-      api('/rest/v1/rpc/sjt_set_key', { method: 'POST', body: { p: k } }).then(function () {
-        setKey(k, new Date().toISOString());
-        loadList();
-      }).catch(function (err) { onError(err, 'keyError'); });
-    };
-    reader.readAsText(file);
-  });
 
   function loadList() {
     showView('viewList');
-    $('whoami').textContent = session ? 'Signed in as ' + session.email : '';
     $('keyInfo').textContent = KEY ? ' Key in use: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '.' : '';
     $('listError').hidden = true;
     api('/rest/v1/sjt_submissions?select=id,full_name,work_email,candidate_id,submitted_at,received_at,submission_type,answered_count,elapsed_seconds&order=received_at.desc')
@@ -698,7 +612,6 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       }).catch(function (err) { onError(err, 'listError'); });
   }
   $('refreshBtn').addEventListener('click', loadList);
-  $('signOutBtn').addEventListener('click', function () { signOut(''); });
 
   function openReport(row) {
     api('/rest/v1/sjt_submissions?select=payload&id=eq.' + encodeURIComponent(row.id)).then(function (rows) {
@@ -707,8 +620,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     }).catch(function (err) { onError(err, 'listError'); });
   }
 
-  session = recall();
-  if (session && session.token) enter(); else showView('viewLogin');
+  enter();
 
   /* ---------- Print or save ---------- */
 
