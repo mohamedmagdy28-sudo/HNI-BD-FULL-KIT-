@@ -122,6 +122,37 @@ col.c-item { width: 30%; } col.c-sel { width: 23%; } col.c-pts { width: 6%; } co
 .listhead h2 { margin: 0; flex: 1 1 auto; }
 #listTable td { vertical-align: middle; }
 #listTable .btn { min-height: 34px; padding: 5px 14px; white-space: nowrap; }
+.secn { color: var(--magenta); margin-inline-end: 12px; font-variant-numeric: tabular-nums; }
+td.r, th.r { text-align: end; font-variant-numeric: tabular-nums; }
+tr.sum td { font-weight: 700; border-top: 1px solid var(--ink); }
+.dblock { border-top: 2px solid var(--ink); padding-top: 12px; margin-top: 22px; display: grid; gap: 10px; }
+.dblock > header { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.dblock > header span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.dblock p { margin: 0; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.box { border: 1px solid var(--line); padding: 12px 14px; min-width: 0; }
+.box h4, .mix h4 { margin: 0 0 6px; font-size: 15px; font-family: var(--font-display); }
+.box ol, .box ul, .mix ul { margin: 0; padding-inline-start: 20px; font-size: 14.5px; }
+.box li, .mix li { margin: 4px 0; }
+.box table { font-size: 13.5px; min-width: 0; }
+.box th, .box td { padding: 6px 8px 6px 0; }
+.edit { border-bottom: 1px dotted var(--grey); min-height: 1.5em; }
+.edit:empty::before { content: attr(data-ph); color: var(--grey); }
+.notes { min-height: 3.4em; border: 1px solid var(--line); border-bottom: 1px dotted var(--grey); padding: 6px 8px; }
+#grid td.edit, #grid th.edit { border-bottom: 1px dotted var(--grey); min-width: 110px; }
+.idppick { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+.idppick label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.idppick select { font: inherit; padding: 8px 10px; border: 1px solid var(--grey); border-radius: 4px; background: var(--paper); color: var(--ink); max-width: 100%; }
+.ftag { display: inline-block; border: 1px solid var(--magenta); color: var(--magenta); border-radius: 3px; padding: 0 8px; font-weight: 600; font-size: 14px; }
+.ftag.plain { border-color: var(--ink); color: var(--ink); }
+.idp { border: 1px solid var(--ink); margin-top: 16px; }
+.idp > header { background: var(--magenta-tint); padding: 10px 14px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+.idp > header span { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-soft); }
+.idp .body { padding: 12px 14px; display: grid; gap: 12px; }
+.idp .body p { margin: 0; max-width: none; }
+.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sign { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+.sign div { border-top: 1px solid var(--ink); padding-top: 4px; font-size: 13.5px; color: var(--ink-soft); }
 footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
 
 @media (max-width: 720px) {
@@ -133,6 +164,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   .domains > .dline { display: none; }
   .axis { grid-column: 1 / 2; }
   table { min-width: 760px; }
+  .two, .mix, .sign { grid-template-columns: minmax(0, 1fr); }
 }
 
 @page { size: A4; margin: 14mm 12mm 16mm; }
@@ -155,6 +187,13 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   td.pts { font-size: 10pt; }
   .lt { width: 13pt; height: 13pt; font-size: 7.5pt; }
   a { color: inherit; text-decoration: none; }
+  .edit, #grid td.edit, #grid th.edit { border-bottom-color: transparent; }
+  .notes { border-bottom: 1px solid var(--line); }
+  .dblock, .idp, .box, .sign { break-inside: avoid; }
+  .box table { font-size: 8pt; }
+  #idpSection { break-before: page; }
+  body.idp-only #idpSection { break-before: auto; }
+  body.idp-only #notice, body.idp-only #viewReport > *:not(#idpSection) { display: none !important; }
 }
 </style>
 </head>
@@ -171,7 +210,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       <li>The scoring keys are provisional. They are proposed keys that have not yet been reviewed or validated by SAL subject matter experts, and they have not been empirically validated.</li>
       <li>No decision thresholds are set. This report contains no cut score, band or norm comparison.</li>
       <li>These results are one input, to be considered alongside the other assessment center exercises.</li>
-      <li>Results are reported at domain level. Item rows are evidence for discussion and are not measures of individual sub-competencies.</li>
+      <li>Results are reported at domain level. Each domain rests on 8 to 10 items, so small differences between domains are not meaningful. Item rows are evidence for discussion and are not measures of individual sub-competencies.</li>
     </ul>
   </section>
 
@@ -227,39 +266,65 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     <div class="toolbar no-print">
       <button class="btn primary" type="button" id="printBtn" hidden>Print report</button>
       <button class="btn primary" type="button" id="saveBtn" hidden>Download printable report</button>
+      <button class="btn" type="button" id="printIdpBtn" hidden>Print development plan only</button>
       <span class="small soft grow" id="toolNote" role="status"></span>
       <button class="btn" type="button" id="anotherBtn">Back to submissions</button>
     </div>
 
     <section aria-labelledby="recTitle">
-      <h2 id="recTitle">Session record</h2>
+      <h2 id="recTitle"><span class="secn">1</span>Session record</h2>
       <dl class="record" id="record"></dl>
     </section>
 
     <section aria-labelledby="ovTitle">
-      <h2 id="ovTitle">Overall raw score</h2>
+      <h2 id="ovTitle"><span class="secn">2</span>Results at a glance</h2>
       <div class="overall" id="overall"></div>
-    </section>
-
-    <section aria-labelledby="domTitle">
-      <h2 id="domTitle">Domain profile</h2>
-      <p class="small soft">Domains are listed in workbook order and are not ranked. All bars share one scale, 0 to 100% of the domain maximum. Domain % = points earned ÷ domain maximum × 100.</p>
+      <p class="small soft" style="margin-top:18px">Domains are listed in workbook order and are not ranked. All bars share one scale, 0 to 100% of the domain maximum. Domain % = points earned ÷ domain maximum × 100.</p>
       <div class="domains" id="domains"></div>
     </section>
 
-    <section class="unanswered" aria-labelledby="unTitle">
-      <h2 id="unTitle">Unanswered items</h2>
-      <div id="unanswered"></div>
+    <section aria-labelledby="patTitle">
+      <h2 id="patTitle"><span class="secn">3</span>Response pattern</h2>
+      <p class="small soft">How the score was built: how often the candidate selected the response the key rates highest, second, third and lowest. Two candidates with the same total can have different patterns.</p>
+      <div class="tablewrap" id="pattern"></div>
     </section>
 
-    <section aria-labelledby="chkTitle" id="checksSection">
-      <h2 id="chkTitle">File checks</h2>
-      <ul class="checks" id="checks"></ul>
+    <section aria-labelledby="deTitle">
+      <h2 id="deTitle"><span class="secn">4</span>Domain evidence and interview probes</h2>
+      <p class="small soft">One block per domain: what it covers, the items where the selected response scored 0 or 1, and questions to test that evidence in a behavioural interview. Probes are prompts. They are not scored in this report.</p>
+      <p class="small soft no-print">Text with a dotted underline can be edited before printing. Edits are not kept after this report is closed.</p>
+      <div id="domainBlocks"></div>
+    </section>
+
+    <section aria-labelledby="gridTitle">
+      <h2 id="gridTitle"><span class="secn">5</span>Evidence from other exercises</h2>
+      <p class="small soft">Integration grid for the assessors' review meeting. The SJT column is filled from this report. Assessors name the other exercises and record the evidence from each, then the agreed overall evidence per domain.</p>
+      <div class="tablewrap" id="grid"></div>
+    </section>
+
+    <section id="idpSection" aria-labelledby="idpTitle">
+      <h2 id="idpTitle"><span class="secn">6</span>Individual Development Plan (draft)</h2>
+      <p class="small" id="idpWho"></p>
+      <p class="small soft">A starting draft for the feedback conversation. The focus areas are the two domains with the lowest percentage in this candidate's own profile, and the area to build on is the highest. They are relative to the candidate, not to other people or to a standard. The scoring key is provisional, so confirm the focus areas against the other exercises before use. Actions follow the 70, 20, 10 pattern: on the job, through others, formal learning.</p>
+      <p class="error small" id="idpCaution" hidden></p>
+      <div class="idppick no-print">
+        <label for="idpBuild">Area to build on<select id="idpBuild"></select></label>
+        <label for="idpF1">Focus area 1<select id="idpF1"></select></label>
+        <label for="idpF2">Focus area 2<select id="idpF2"></select></label>
+      </div>
+      <div id="idpBody"></div>
+      <div class="sign"><div>Candidate, date</div><div>Line manager, date</div><div>HNI assessor, date</div></div>
     </section>
 
     <section aria-labelledby="evTitle">
-      <h2 id="evTitle">Item evidence by domain</h2>
-      <p class="small soft">Each row states the response the candidate selected, the points the provisional key assigns to it, the response the key rates most effective, and the key's rationale for the selected response. Scale: 3 most effective, 2 reasonable but incomplete, 1 weak or reactive, 0 least effective. No negative marking. Position is the order in which the item was presented to this candidate.</p>
+      <h2 id="evTitle"><span class="secn">7</span>Appendix: item evidence</h2>
+      <div class="unanswered">
+        <h3 id="unTitle" style="margin-bottom:8px">Unanswered items</h3>
+        <div id="unanswered"></div>
+      </div>
+      <h3 id="chkTitle" style="margin:18px 0 8px">File checks</h3>
+      <ul class="checks" id="checks"></ul>
+      <p class="small soft" style="margin-top:18px">Each row states the response the candidate selected, the points the provisional key assigns to it, the response the key rates most effective, and the key's rationale for the selected response. Scale: 3 most effective, 2 reasonable but incomplete, 1 weak or reactive, 0 least effective. No negative marking. Position is the order in which the item was presented to this candidate.</p>
       <div id="evidence"></div>
     </section>
 
@@ -390,6 +455,287 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     return td;
   }
 
+  /* ---------- Assessor guidance: HNI-authored draft content, not taken from the workbook ---------- */
+
+  var GUIDE = {
+    PC: {
+      covers: 'Acting with integrity under pressure, keeping commitments, challenging senior leaders with evidence, composure when questioned, fair judgement on people decisions, curiosity and openness to feedback.',
+      probes: [
+        'Tell me about a time a senior leader asked you to leave out or soften information. What did you do, and what happened?',
+        'Describe a commitment to a business leader that you or your team missed. How did you rebuild trust?',
+        'Give an example of feedback about your own style that you disagreed with at first. What did you do with it?'
+      ],
+      objective: 'Within 6 months, lead one executive-level decision where the workforce evidence is contested, and collect structured feedback from the stakeholders involved.',
+      job: ['Present a workforce risk, with options and minimum conditions, at an executive forum.', 'Agree service commitments with one business unit and report progress and exceptions monthly.'],
+      others: ['Request structured feedback from five stakeholders at two points in the period.', 'Work with an executive coach or senior mentor on responding when challenged.'],
+      formal: ['Programme on executive influence and ethical decision-making.', 'Reading on trusted-advisor practice.'],
+      evidence: ['Stakeholder feedback collected twice, with examples', 'Commitments tracked and reported to the business unit head'],
+      support: ['Sponsor access to an executive forum', 'Coach or mentor time']
+    },
+    HP: {
+      covers: 'Recruitment and selection, workforce planning, learning, succession, performance management, reward, organisation design, contractor workforce issues, compliance records and HR technology.',
+      probes: [
+        'Walk me through a workforce plan you built for a demand peak. What did you model, and what triggered a change in staffing?',
+        'Tell me about a succession or selection decision where the evidence was thin. How did you strengthen it?',
+        'Describe a reward or retention problem you diagnosed. What did the data show, and what did you recommend?'
+      ],
+      objective: 'Within 6 months, redesign one core HR process end to end using job-relevant evidence, and show its effect on an operational measure.',
+      job: ['Lead a workload-based staffing model for one site, with scenarios and staffing triggers.', 'Run a calibrated succession review for critical roles, with development assignments.'],
+      others: ['Peer review of the redesigned process by an HR specialist from another business.', 'Joint working sessions with the Operations and Finance owners.'],
+      formal: ['Specialist course in the chosen practice area: workforce planning, reward or assessment.', 'Professional body resources on evidence-based HR practice.'],
+      evidence: ['Process documented, piloted and reviewed with the operational owner', 'Before and after figures on the agreed operational measure'],
+      support: ['Operational data and a named business owner', 'Budget for one specialist course']
+    },
+    BA: {
+      covers: 'Workforce cost and economics, translating contracts and strategy into workforce requirements, partnering on operational problems, regulatory and data-privacy awareness, market and competitor intelligence, and critical use of technology including AI.',
+      probes: [
+        'Tell me about a staffing decision where you compared options on total cost. Which costs did you include, and what changed the answer?',
+        'Describe a time a business leader asked for more headcount. How did you establish what the real constraint was?',
+        'Give an example of a technology or vendor proposal you assessed. What did you test before recommending it?'
+      ],
+      objective: 'Within 6 months, produce a workforce cost and capacity analysis for one contract or business unit that Finance and Operations use in a decision.',
+      job: ['Build a cost-per-unit breakdown by volume, hours, utilization and labour rate for one operation.', 'Take part in one commercial bid or pricing review from the workforce side.'],
+      others: ['Monthly sessions with a Finance business partner.', 'Shadow an operations or commercial leader through one planning cycle.'],
+      formal: ['Finance for non-financial leaders programme.', 'Reading on logistics sector economics and labour models.'],
+      evidence: ['Analysis used in a documented business decision', 'Feedback from the Finance and Operations owners'],
+      support: ['Access to cost and volume data', 'A Finance partner as mentor']
+    },
+    CM: {
+      covers: 'Diagnosing change problems with evidence, stakeholder mapping, designing a phased change approach, working with resistance, communication, facilitation, programme governance, measuring adoption and gaining commitment without direct authority.',
+      probes: [
+        'Tell me about a change that worked at one site and failed at another. How did you find out why?',
+        'Describe a time people resisted a change you were leading. What were their concerns, and what did you change as a result?',
+        'How have you measured whether a change was adopted, beyond training attendance?'
+      ],
+      objective: 'Within 6 months, lead one cross-functional change from diagnosis to measured adoption, with a stakeholder map, readiness gates and adoption measures.',
+      job: ['Own the change plan for one system or operating-model rollout.', 'Facilitate one cross-functional workshop to settle decision rights.'],
+      others: ['Reviews with the executive sponsor at each readiness gate.', 'Learn critical path and dependency tracking from a programme manager.'],
+      formal: ['Change management practitioner programme.', 'Facilitation skills workshop.'],
+      evidence: ['Adoption measured against baseline by user group', 'Sponsor review notes at each gate'],
+      support: ['A named executive sponsor', 'Access to system usage data']
+    },
+    CL: {
+      covers: 'Diagnosing culture with mixed evidence, turning values into observable behaviours, engagement by segment, employer value proposition, psychological safety and speaking up, recognition, leadership alignment and integrating different cultures.',
+      probes: [
+        'Tell me about a time survey results and day-to-day behaviour told different stories. How did you find out what was happening?',
+        'Describe how you made a company value practical for front-line supervisors.',
+        'Give an example of a leader whose behaviour contradicted the stated culture. What did you do?'
+      ],
+      objective: 'Within 6 months, run a culture diagnosis for one site or function using at least three evidence sources, and deliver two agreed actions with its leaders.',
+      job: ['Lead listening sessions across roles and shifts and combine them with survey and safety-reporting data.', 'Redesign one recognition practice to reflect the desired behaviours.'],
+      others: ['Partner with a site leader to coach supervisors on respectful inquiry.', 'Exchange visit with another organisation on culture practice.'],
+      formal: ['Programme on organisational culture and psychological safety.', 'Reading on culture diagnosis methods.'],
+      evidence: ['Diagnosis report with evidence from three sources', 'Follow-through on the two actions, measured by segment'],
+      support: ['Access to survey and reporting data', 'Site leader sponsorship']
+    },
+    SP: {
+      covers: 'Linking HR measures to strategy, defining and governing metrics, interpreting data critically, evaluating impact, assessment quality, workforce forecasting, board reporting, building a business case and benchmarking.',
+      probes: [
+        'Tell me about a time you had to show that an HR programme caused a business result. What evidence did you use, and what else could have explained the result?',
+        'Describe a workforce report you prepared for a board or executive committee. What did you put first, and why?',
+        'Give an example of an HR metric you stopped trusting. What did you do about it?'
+      ],
+      objective: 'Within 6 months, build and present a workforce scorecard for one business unit that links HR measures to operational results and states the evidence behind each claim.',
+      job: ['Own the redesign of one HR dashboard: agree metric definitions and data owners with Finance.', 'Run one impact evaluation of an HR programme using a comparison group.'],
+      others: ['Monthly working session with a Finance or strategy leader as mentor.', 'Shadow the preparation of one board or executive workforce paper.'],
+      formal: ['Short programme in people analytics and evaluation design.', 'Reading on HR scorecard and strategy map methods.'],
+      evidence: ['Scorecard presented to and accepted by the business unit head', 'Evaluation report reviewed by Finance'],
+      support: ['Access to operational and finance data', 'Mentor time, 1 hour a month']
+    }
+  };
+
+  function editable(node, label, placeholder) {
+    node.contentEditable = 'plaintext-only';
+    if (node.contentEditable !== 'plaintext-only') node.contentEditable = 'true';
+    node.classList.add('edit');
+    node.setAttribute('role', 'textbox');
+    node.setAttribute('aria-label', label);
+    node.spellcheck = true;
+    if (placeholder) node.setAttribute('data-ph', placeholder);
+    return node;
+  }
+  function headRow(cells) {
+    var th = el('thead'), tr = el('tr');
+    cells.forEach(function (c) { tr.appendChild(el('th', c[1] || '', c[0])); });
+    th.appendChild(tr); return th;
+  }
+
+  function renderPattern(res) {
+    var host = $('pattern'); host.textContent = '';
+    var t = el('table');
+    t.appendChild(headRow([['Domain'], ['Items', 'r'], ['Rated highest (3)', 'r'], ['Second (2)', 'r'], ['Third (1)', 'r'], ['Lowest (0)', 'r'], ['Unanswered', 'r'], ['Points', 'r']]));
+    var tb = el('tbody'), sum = [0, 0, 0, 0, 0, 0];
+    function line(name, v, cls) {
+      var tr = el('tr', cls || '');
+      tr.appendChild(el('td', null, name));
+      v.forEach(function (x) { tr.appendChild(el('td', 'r', String(x))); });
+      tb.appendChild(tr);
+    }
+    res.domains.forEach(function (d) {
+      var v = [d.items, d.dist[3], d.dist[2], d.dist[1], d.dist[0], d.none];
+      v.forEach(function (x, i) { sum[i] += x; });
+      line(d.name, v.concat([d.points + ' of ' + d.max]));
+    });
+    line('All domains', sum.concat([res.total + ' of ' + res.max]), 'sum');
+    t.appendChild(tb); host.appendChild(t);
+  }
+
+  function renderDomainBlocks(res) {
+    var host = $('domainBlocks'); host.textContent = '';
+    res.domains.forEach(function (d) {
+      var g = GUIDE[d.code] || null;
+      var block = el('div', 'dblock');
+      var head = el('header');
+      head.appendChild(el('h3', null, d.name));
+      head.appendChild(el('span', null, d.points + ' of ' + d.max + ', ' + pct(d.points, d.max) + '% · ' + d.items + ' items'));
+      block.appendChild(head);
+      if (g) {
+        var cv = el('p', 'small'); cv.appendChild(el('strong', null, 'What this domain covers. '));
+        cv.appendChild(document.createTextNode(g.covers)); block.appendChild(cv);
+      }
+      var two = el('div', 'two');
+
+      var b1 = el('div', 'box');
+      b1.appendChild(el('h4', null, 'Items to discuss'));
+      var low = d.rows.filter(function (r) { return !r.answered || r.points <= 1; });
+      if (!low.length) {
+        b1.appendChild(el('p', 'small', 'None. Every selected response in this domain scored 2 or 3.'));
+      } else {
+        var t = el('table');
+        t.appendChild(headRow([['Item'], ['Selected'], ['Pts', 'r'], ['Best per key'], ['Key rationale for selected response']]));
+        var tb = el('tbody');
+        low.forEach(function (r) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'iid', r.item.id));
+          tr.appendChild(el('td', null, r.answered ? r.selected : 'No response'));
+          tr.appendChild(el('td', 'r', String(r.points)));
+          tr.appendChild(el('td', null, r.item.best));
+          tr.appendChild(el('td', null, r.answered ? r.item.rat[r.selIdx] : 'Not applicable.'));
+          tb.appendChild(tr);
+        });
+        t.appendChild(tb); b1.appendChild(t);
+        b1.appendChild(el('p', 'small soft', 'Selected response scored 0 or 1, or no response. Scenario and full option text are in the appendix.')).style.marginTop = '8px';
+      }
+      two.appendChild(b1);
+
+      var b2 = el('div', 'box');
+      b2.appendChild(el('h4', null, 'Suggested interview probes'));
+      var ol = el('ol');
+      (g ? g.probes : []).forEach(function (q, i) { ol.appendChild(editable(el('li', null, q), d.name + ', interview probe ' + (i + 1))); });
+      b2.appendChild(ol);
+      two.appendChild(b2);
+      block.appendChild(two);
+
+      var nl = el('p', 'small'); nl.appendChild(el('strong', null, 'Assessor notes for this domain')); block.appendChild(nl);
+      var notes = editable(el('div', 'notes'), 'Assessor notes for ' + d.name, 'Add notes');
+      block.appendChild(notes);
+      host.appendChild(block);
+    });
+  }
+
+  function renderGrid(res) {
+    var host = $('grid'); host.textContent = '';
+    var t = el('table');
+    var th = el('thead'), hr = el('tr');
+    hr.appendChild(el('th', null, 'Domain'));
+    hr.appendChild(el('th', 'r', 'SJT'));
+    ['Interview', 'Case study', 'Role play'].forEach(function (n, i) { hr.appendChild(editable(el('th', null, n), 'Name of exercise ' + (i + 1))); });
+    hr.appendChild(el('th', null, 'Agreed overall evidence'));
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el('tbody');
+    res.domains.forEach(function (d) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, d.name));
+      tr.appendChild(el('td', 'r', pct(d.points, d.max) + '%'));
+      for (var i = 1; i <= 4; i++) tr.appendChild(editable(el('td'), d.name + ', ' + (i === 4 ? 'agreed overall evidence' : 'evidence from exercise ' + i)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); host.appendChild(t);
+  }
+
+  var idpRes = null;
+  function setupIdp(res) {
+    idpRes = res;
+    var f = res.file;
+    $('idpWho').textContent = 'Candidate: ' + (f.fullName ? String(f.fullName) : 'Not recorded') + ' · Prepared ' + stamp(new Date().toISOString()).slice(0, 10);
+    var order = res.domains.map(function (d, i) { return { i: i, r: d.max ? d.points / d.max : 0 }; });
+    var asc = order.slice().sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    var desc = order.slice().sort(function (a, b) { return b.r - a.r || a.i - b.i; });
+    var flat = asc.length > 0 && asc[0].r === asc[asc.length - 1].r;
+    var notes = [];
+    if (flat) notes.push('All domains have the same percentage, so the SJT gives no basis for choosing focus areas. Select them from other evidence.');
+    if (res.answered < res.count) notes.push((res.count - res.answered) + ' of ' + res.count + ' items were unanswered and score 0. Domain percentages may reflect time rather than judgement.');
+    var c = $('idpCaution'); c.textContent = notes.join(' '); c.hidden = !notes.length;
+    [['idpBuild', desc[0]], ['idpF1', asc[0]], ['idpF2', asc[1]]].forEach(function (p) {
+      var sel = $(p[0]); sel.textContent = '';
+      res.domains.forEach(function (d, i) {
+        var o = el('option', null, d.name + ' (' + pct(d.points, d.max) + '%)'); o.value = String(i); sel.appendChild(o);
+      });
+      if (p[0] === 'idpF2') { var none = el('option', null, 'None'); none.value = ''; sel.appendChild(none); }
+      sel.value = p[1] ? String(p[1].i) : '';
+    });
+    renderIdp();
+  }
+
+  function renderIdp() {
+    var res = idpRes; if (!res) return;
+    var host = $('idpBody'); host.textContent = '';
+    function dom(id) { var v = $(id).value; return v === '' ? null : res.domains[parseInt(v, 10)]; }
+    var build = dom('idpBuild'), f1 = dom('idpF1'), f2 = dom('idpF2');
+    if (f2 === f1) f2 = null;
+    var focus = [f1, f2].filter(Boolean);
+
+    var two = el('div', 'two');
+    var b1 = el('div', 'box');
+    b1.appendChild(el('h4', null, 'Area to build on'));
+    var p1 = el('p'); p1.appendChild(el('span', 'ftag plain', build.name));
+    p1.appendChild(el('span', 'small soft', '  SJT ' + pct(build.points, build.max) + '%')); b1.appendChild(p1);
+    b1.appendChild(editable(el('p', 'small', 'Use as a platform: take on work in this area that also stretches the development focus areas.'), 'How to use the area to build on'));
+    var b2 = el('div', 'box');
+    b2.appendChild(el('h4', null, 'Development focus areas'));
+    focus.forEach(function (d, n) {
+      var p = el('p'); p.appendChild(el('span', 'ftag', (n + 1) + '. ' + d.name));
+      p.appendChild(el('span', 'small soft', '  SJT ' + pct(d.points, d.max) + '%')); b2.appendChild(p);
+    });
+    two.appendChild(b1); two.appendChild(b2); host.appendChild(two);
+
+    focus.forEach(function (d, n) {
+      var g = GUIDE[d.code] || { objective: '', job: [''], others: [''], formal: [''], evidence: [''], support: [''] };
+      var lab = 'Focus area ' + (n + 1) + ', ';
+      var card = el('div', 'idp');
+      var head = el('header');
+      head.appendChild(el('h3', null, 'Focus area ' + (n + 1) + ': ' + d.name));
+      head.appendChild(el('span', null, 'SJT: ' + d.points + ' of ' + d.max + ', ' + pct(d.points, d.max) + '%'));
+      card.appendChild(head);
+      var body = el('div', 'body');
+      var po = el('p'); po.appendChild(el('strong', null, 'Development objective. '));
+      po.appendChild(editable(el('span', null, g.objective), lab + 'development objective', 'Write the objective'));
+      body.appendChild(po);
+      var mix = el('div', 'mix');
+      [['On the job (about 70%)', g.job, 'on the job action'], ['Through others (about 20%)', g.others, 'through others action'], ['Formal learning (about 10%)', g.formal, 'formal learning action']].forEach(function (col) {
+        var c = el('div'); c.appendChild(el('h4', null, col[0]));
+        var ul = el('ul');
+        col[1].forEach(function (x, i) { ul.appendChild(editable(el('li', null, x), lab + col[2] + ' ' + (i + 1), 'Add an action')); });
+        c.appendChild(ul); mix.appendChild(c);
+      });
+      body.appendChild(mix);
+      var wrap = el('div', 'tablewrap'); var t = el('table');
+      t.appendChild(headRow([['Evidence of progress'], ['Support needed'], ['Owner'], ['Target date']]));
+      var tb = el('tbody');
+      g.evidence.forEach(function (e, i) {
+        var tr = el('tr');
+        tr.appendChild(editable(el('td', null, e), lab + 'evidence of progress ' + (i + 1)));
+        tr.appendChild(editable(el('td', null, g.support[i] || ''), lab + 'support needed ' + (i + 1)));
+        tr.appendChild(editable(el('td', null, 'Candidate, with line manager'), lab + 'owner ' + (i + 1)));
+        tr.appendChild(editable(el('td', null, ''), lab + 'target date ' + (i + 1), 'To be agreed'));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
+      card.appendChild(body); host.appendChild(card);
+    });
+  }
+  ['idpBuild', 'idpF1', 'idpF2'].forEach(function (id) { $(id).addEventListener('change', renderIdp); });
+
   function render(res, sourceName) {
     var f = res.file;
 
@@ -428,7 +774,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       dm.appendChild(el('div', 'dpts', d.points + ' of ' + d.max));
       dm.appendChild(el('div', 'dpct', pct(d.points, d.max) + '%'));
       dm.appendChild(el('div', 'dline'));
-      dm.appendChild(el('div', 'ddist', 'Responses by points: 3 pts × ' + d.dist[3] + ', 2 pts × ' + d.dist[2] + ', 1 pt × ' + d.dist[1] + ', 0 pts × ' + d.dist[0] + ', no response × ' + d.none));
+      dm.appendChild(el('div', 'ddist'));
     });
     dm.appendChild(el('div'));
     var axis = el('div', 'axis');
@@ -503,7 +849,9 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       t.appendChild(tb); wrap.appendChild(t); ev.appendChild(wrap);
     });
 
-    $('foot').textContent = 'Report generated ' + stamp(new Date().toISOString()) + ' from ' + (sourceName || 'pasted data') + '. Key: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '. Provisional keys, not validated. Prepared by HNI for assessor use only. Do not share with candidates.';
+    renderPattern(res); renderDomainBlocks(res); renderGrid(res); setupIdp(res);
+
+    $('foot').textContent = 'Report generated ' + stamp(new Date().toISOString()) + ' from ' + (sourceName || 'pasted data') + '. Key: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '. Provisional keys, not validated. Prepared by HNI. Sections 1 to 5 and 7 are for assessors only and must not be shared with candidates. Section 6 may be used in a feedback conversation led by an assessor.';
 
     $('toolNote').textContent = '';
     showView('viewReport');
@@ -629,6 +977,9 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   if (!framed) {
     $('printBtn').hidden = false;
     $('printBtn').addEventListener('click', function () { window.print(); });
+    $('printIdpBtn').hidden = false;
+    $('printIdpBtn').addEventListener('click', function () { document.body.classList.add('idp-only'); window.print(); });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('idp-only'); });
   } else if (window.claude && typeof window.claude.use === 'function') {
     try {
       window.claude.use('downloads').then(function (downloads) {
