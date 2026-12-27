@@ -153,6 +153,18 @@ tr.sum td { font-weight: 700; border-top: 1px solid var(--ink); }
 .mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sign { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 .sign div { border-top: 1px solid var(--ink); padding-top: 4px; font-size: 13.5px; color: var(--ink-soft); }
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin: 12px 0 8px; }
+.sheet div { border: 1px solid var(--line); padding: 4px 8px; display: flex; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+.sheet div span { color: var(--ink-soft); }
+.sheet div.blank { background: #f6f5f5; }
+.choice { border-top: 1px solid var(--line); padding: 14px 0; }
+.choice h3 { font-size: 15px; margin-bottom: 4px; }
+.choice h3 .aonly { font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); font-size: 13px; margin-inline-start: 8px; }
+.choice p { margin: 0 0 8px; max-width: 90ch; }
+.opt { display: flex; gap: 4px; align-items: flex-start; padding: 4px 8px; max-width: 96ch; }
+.opt .lt { flex: none; margin-top: 1px; }
+.opt.chosen { font-weight: 600; background: var(--magenta-tint); border-inline-start: 4px solid var(--magenta); padding-inline-start: 4px; }
+.opt .tag { margin-inline-start: 8px; white-space: nowrap; }
 footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
 
 @media (max-width: 720px) {
@@ -194,6 +206,12 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
   #idpSection { break-before: page; }
   body.idp-only #idpSection { break-before: auto; }
   body.idp-only #notice, body.idp-only #viewReport > *:not(#idpSection) { display: none !important; }
+  #choicesSection { break-before: page; }
+  body.choices-only #choicesSection { break-before: auto; }
+  body.choices-only #notice, body.choices-only .aonly, body.choices-only #viewReport > *:not(#choicesSection) { display: none !important; }
+  .choice { break-inside: avoid; padding: 7pt 0; }
+  .opt.chosen { background: none; }
+  .sheet div { font-size: 8pt; }
 }
 </style>
 </head>
@@ -267,6 +285,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       <button class="btn primary" type="button" id="printBtn" hidden>Print report</button>
       <button class="btn primary" type="button" id="saveBtn" hidden>Download printable report</button>
       <button class="btn" type="button" id="printIdpBtn" hidden>Print development plan only</button>
+      <button class="btn" type="button" id="printChoicesBtn" hidden>Print candidate's choices only</button>
       <span class="small soft grow" id="toolNote" role="status"></span>
       <button class="btn" type="button" id="anotherBtn">Back to submissions</button>
     </div>
@@ -316,8 +335,16 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       <div class="sign"><div>Candidate, date</div><div>Line manager, date</div><div>HNI assessor, date</div></div>
     </section>
 
+    <section id="choicesSection" aria-labelledby="chTitle">
+      <h2 id="chTitle"><span class="secn">7</span>Candidate's choices, all items</h2>
+      <p class="small" id="choicesWho"></p>
+      <p class="small soft">Exactly what the candidate selected on every item, in the order the items were presented to this candidate. The answer sheet gives the selected letter per item. Below it, each scenario is shown with its four options and the selected one marked. This section contains no points, best responses or rationales.</p>
+      <div class="sheet" id="sheet" role="list" aria-label="Answer sheet: selected letter per item"></div>
+      <div id="choices"></div>
+    </section>
+
     <section aria-labelledby="evTitle">
-      <h2 id="evTitle"><span class="secn">7</span>Appendix: item evidence</h2>
+      <h2 id="evTitle"><span class="secn">8</span>Appendix: item evidence</h2>
       <div class="unanswered">
         <h3 id="unTitle" style="margin-bottom:8px">Unanswered items</h3>
         <div id="unanswered"></div>
@@ -653,6 +680,46 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     t.appendChild(tb); host.appendChild(t);
   }
 
+  function renderChoices(res) {
+    var f = res.file;
+    $('choicesWho').textContent = 'Candidate: ' + (f.fullName ? String(f.fullName) : 'Not recorded') + ' · Submitted ' + stamp(f.submittedAt) + ' · ' + res.answered + ' of ' + res.count + ' items answered';
+    var rows = res.rows.slice().sort(function (a, b) {
+      if (a.position && b.position) return a.position - b.position;
+      if (a.position) return -1;
+      if (b.position) return 1;
+      return 0;
+    });
+    var sheet = $('sheet'), host = $('choices'); sheet.textContent = ''; host.textContent = '';
+    rows.forEach(function (r, n) {
+      var num = r.position || (n + 1);
+      var cell = el('div', r.answered ? '' : 'blank'); cell.setAttribute('role', 'listitem');
+      cell.appendChild(el('span', null, String(num)));
+      cell.appendChild(el('b', null, r.answered ? r.selected : '–'));
+      cell.setAttribute('aria-label', 'Item ' + num + ': ' + (r.answered ? r.selected : 'no response'));
+      sheet.appendChild(cell);
+
+      var box = el('div', 'choice');
+      var h = el('h3', null, 'Item ' + num + ' of ' + res.count);
+      var bits = [];
+      if (!r.inFile) bits.push('no record in file');
+      if (r.time !== null) bits.push('time on item ' + dur(r.time));
+      if (r.flagged) bits.push('flagged by candidate');
+      if (bits.length) h.appendChild(el('span', 'aonly', bits.join(' · ')));
+      box.appendChild(h);
+      box.appendChild(el('p', null, r.item.s));
+      LETTERS.forEach(function (L, i) {
+        var chosen = r.answered && r.selIdx === i;
+        var o = el('div', 'opt' + (chosen ? ' chosen' : ''));
+        o.appendChild(el('span', 'lt' + (chosen ? ' sel' : ''), L));
+        var t = el('span', null, r.item.o[i]);
+        if (chosen) t.appendChild(el('span', 'tag', 'Selected'));
+        o.appendChild(t); box.appendChild(o);
+      });
+      if (!r.answered) { var np = el('p'); np.style.marginTop = '8px'; np.appendChild(el('span', 'tag', 'No response selected')); box.appendChild(np); }
+      host.appendChild(box);
+    });
+  }
+
   var idpRes = null;
   function setupIdp(res) {
     idpRes = res;
@@ -849,9 +916,9 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       t.appendChild(tb); wrap.appendChild(t); ev.appendChild(wrap);
     });
 
-    renderPattern(res); renderDomainBlocks(res); renderGrid(res); setupIdp(res);
+    renderPattern(res); renderDomainBlocks(res); renderGrid(res); setupIdp(res); renderChoices(res);
 
-    $('foot').textContent = 'Report generated ' + stamp(new Date().toISOString()) + ' from ' + (sourceName || 'pasted data') + '. Key: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '. Provisional keys, not validated. Prepared by HNI. Sections 1 to 5 and 7 are for assessors only and must not be shared with candidates. Section 6 may be used in a feedback conversation led by an assessor.';
+    $('foot').textContent = 'Report generated ' + stamp(new Date().toISOString()) + ' from ' + (sourceName || 'pasted data') + '. Key: ' + (KEY.label || 'unlabelled') + (keyUpdated ? ', stored ' + stamp(keyUpdated) : '') + '. Provisional keys, not validated. Prepared by HNI. Sections 1 to 5 and 8 are for assessors only and must not be shared with candidates. Sections 6 and 7 may be used in a feedback conversation led by an assessor.';
 
     $('toolNote').textContent = '';
     showView('viewReport');
@@ -979,7 +1046,9 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     $('printBtn').addEventListener('click', function () { window.print(); });
     $('printIdpBtn').hidden = false;
     $('printIdpBtn').addEventListener('click', function () { document.body.classList.add('idp-only'); window.print(); });
-    window.addEventListener('afterprint', function () { document.body.classList.remove('idp-only'); });
+    $('printChoicesBtn').hidden = false;
+    $('printChoicesBtn').addEventListener('click', function () { document.body.classList.add('choices-only'); window.print(); });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('idp-only'); document.body.classList.remove('choices-only'); });
   } else if (window.claude && typeof window.claude.use === 'function') {
     try {
       window.claude.use('downloads').then(function (downloads) {
