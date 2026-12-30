@@ -375,6 +375,13 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
     KEY = k; keyUpdated = updated || null; byRef = {};
     KEY.items.forEach(function (it) { byRef[it.ref] = it; });
   }
+  function wordingFor(it, file) {
+    var cut = KEY && KEY.v2From ? Date.parse(KEY.v2From) : NaN;
+    var at = file && file.submittedAt ? Date.parse(file.submittedAt) : NaN;
+    if (isNaN(cut) || isNaN(at) || at >= cut || !Array.isArray(it.o1) || it.o1.length !== 4) return it;
+    var c = {}; for (var k in it) { if (Object.prototype.hasOwnProperty.call(it, k)) c[k] = it[k]; }
+    c.o = it.o1; return c;
+  }
   function validKey(k) {
     return !!k && k.schema === 'sal-hr-sjt-key/1' && Array.isArray(k.domains) && Array.isArray(k.items) && k.items.length > 0 &&
       k.items.every(function (it) {
@@ -439,7 +446,7 @@ footer { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--
       var has = idx !== -1;
       var points = has ? it.pts[idx] : 0;
       var row = {
-        item: it, selected: has ? sel : null, selIdx: idx, points: points, answered: has,
+        item: wordingFor(it, file), selected: has ? sel : null, selIdx: idx, points: points, answered: has,
         inFile: !!r, flagged: !!(r && r.flagged), position: r && r.position ? r.position : null,
         time: r && typeof r.timeSeconds === 'number' ? r.timeSeconds : null
       };
